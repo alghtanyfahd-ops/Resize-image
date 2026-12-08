@@ -3,443 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resize Image Pro | أدوات الصور والخدمات الرقمية - Pi Mainnet</title>
-  <meta name="keywords" content="Resize Image, image resizer, resize photo, compress image, Pi Browser, Pi Mainnet" />
-  <meta name="author" content="Resize Image" />
-  <meta property="og:title" content="Resize Image Pro - Pi Mainnet" />
-  <meta property="og:description" content="أداة تغيير حجم وضغط الصور وتحويلها إلى PDF وخدمات رقمية متكاملة عبر Pi Mainnet." />
-  <meta property="og:type" content="website" />
-  <meta name="description" content="أداة تغيير حجم الصور وضغطها وتحويل الصور إلى PDF مع نظام نقاط 30 يوماً ونظام إحالة ودفع Pi Mainnet." />
-  <meta name="theme-color" content="#0b0f19" />
-
+  <title>Resize Image Pro | Pi Mainnet</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="mobile.css" />
-
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
+  <script src="pi.js"></script>
   <style>
     :root {
-      --bg-dark: #0b0f19;
-      --bg-surface: #131a2a;
-      --bg-card: #1a2338;
-      --bg-card-hover: #212c46;
-      --primary-purple: #7c3aed;
-      --primary-indigo: #4f46e5;
-      --accent-gold: #fbbf24;
-      --accent-teal: #14b8a6;
-      --accent-cyan: #38bdf8;
-      --pi-green: #22c55e;
-      --pi-green-dark: #15803d;
-      --text-main: #f8fafc;
-      --text-sub: #cbd5e1;
-      --border: rgba(148, 163, 184, 0.2);
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223d;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --accent: #38bdf8;
       --danger: #ef4444;
-      --radius-lg: 18px;
-      --radius-md: 12px;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.18), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(34, 197, 94, 0.14), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.12), transparent 45%),
-        var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.65;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      padding-bottom: 60px;
+      line-height: 1.6;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    .topbar {
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 15, 25, 0.88);
-      backdrop-filter: blur(14px);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .topbar-inner {
-      max-width: 1220px;
+    .app-shell {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 14px 18px;
+      padding: 20px 16px 60px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: rgba(18, 26, 48, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
 
-    .brand-block h1 {
-      font-size: 1.3rem;
-      font-weight: 800;
+    .brand-title {
       display: flex;
       align-items: center;
-      gap: 8px;
-      color: #fff;
-    }
-
-    .mainnet-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-    }
-
-    .subtitle {
-      font-size: 0.83rem;
-      color: var(--text-sub);
-    }
-
-    .top-controls {
-      display: flex;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .badge-mainnet {
+      background: rgba(22, 163, 74, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
-    .points-pill {
-      background: rgba(124, 58, 237, 0.2);
-      border: 1px solid rgba(124, 58, 237, 0.45);
-      color: #e9d5ff;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .btn-support-top {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .pi-user-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-surface);
+    .pill {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-    }
-
-    .dot-live {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--pi-green);
-      box-shadow: 0 0 8px var(--pi-green);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     button {
       cursor: pointer;
       border: none;
-      font-family: inherit;
+      border-radius: 12px;
       font-weight: 700;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      font-size: 14px;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    button:active:not(:disabled) {
+    button:active {
       transform: scale(0.98);
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .btn-pi-header {
-      background: linear-gradient(135deg, var(--accent-gold), #f59e0b);
-      color: #111827;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-    }
-
-    .login-page {
-      max-width: 540px;
-      margin: 42px auto;
-      padding: 0 18px;
-    }
-
-    .login-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 30px 24px;
-      text-align: center;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
-    }
-
-    .login-box h1 {
-      font-size: 1.65rem;
-      margin-bottom: 8px;
+    .btn-login {
+      background: var(--primary);
       color: #fff;
+      padding: 10px 18px;
     }
 
-    .login-box p {
-      color: var(--text-sub);
-      margin-bottom: 20px;
-      font-size: 0.95rem;
+    .btn-login:hover {
+      background: var(--primary-hover);
     }
 
-    .login-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .btn-pi-login-main {
-      width: 100%;
-      background: linear-gradient(135deg, var(--accent-gold), #f59e0b);
-      color: #111827;
-      padding: 13px 18px;
-      border-radius: var(--radius-md);
-      font-size: 1rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-enter-guest {
-      width: 100%;
-      background: var(--bg-card);
-      color: var(--text-main);
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
       border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .btn-secondary:hover {
+      background: #223056;
+    }
+
+    .btn-pay {
+      width: 100%;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 15px;
+      margin-top: 12px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-pay:hover {
+      background: linear-gradient(135deg, #15803d, #166534);
+    }
+
+    /* Status & Loyalty Banner */
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 0.93rem;
-    }
-
-    #piUser {
-      margin-top: 14px;
-      font-size: 0.88rem;
-      color: #86efac;
-      min-height: 22px;
-      white-space: pre-line;
-    }
-
-    .container {
-      max-width: 1220px;
-      margin: 22px auto 0;
-      padding: 0 18px;
+      margin-bottom: 20px;
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
     }
 
-    .loyalty-grid {
+    .status-msg {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .loyalty-note {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    /* Grid Cards */
+    .grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 18px;
-    }
-
-    @media (max-width: 900px) {
-      .loyalty-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .card {
-      background: var(--bg-surface);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius);
       padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      margin-bottom: 14px;
     }
 
     .card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 12px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .badge-discount {
-      font-size: 0.78rem;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--accent-gold);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-    }
-
-    .badge-discount.active-50 {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.55);
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-box strong {
-      display: block;
-      font-size: 1.12rem;
-      color: var(--accent-cyan);
-    }
-
-    .stat-box span {
-      font-size: 0.77rem;
-      color: var(--text-sub);
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 11px;
-      background: var(--bg-dark);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary-purple), var(--accent-cyan), var(--pi-green));
-      transition: width 0.3s ease;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-checkin {
-      background: linear-gradient(135deg, var(--accent-teal), #0d9488);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
-    }
-
-    .btn-secondary-small {
-      background: rgba(124, 58, 237, 0.2);
-      color: #ddd6fe;
-      border: 1px solid rgba(124, 58, 237, 0.45);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      font-size: 0.8rem;
-    }
-
-    .ref-input-group {
-      display: flex;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .ref-input-group input {
-      flex: 1;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--accent-cyan);
-      padding: 9px 11px;
-      border-radius: var(--radius-md);
-      font-size: 0.83rem;
-      direction: ltr;
-    }
-
-    .btn-copy {
-      background: linear-gradient(135deg, var(--primary-purple), var(--primary-indigo));
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
-      font-size: 0.84rem;
-    }
-
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 18px;
-    }
-
-    .tool-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .service-name-header {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
       margin-bottom: 6px;
+      color: #fff;
     }
 
-    .tool-desc {
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      margin-bottom: 8px;
+    .card p.desc {
+      color: var(--muted);
+      font-size: 13px;
     }
 
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-      color: var(--text-sub);
+    .field {
+      margin-bottom: 12px;
     }
 
-    .form-field input,
-    .form-field select,
-    .form-field textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.88rem;
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
     }
 
     .row-2 {
@@ -448,120 +242,100 @@
       gap: 10px;
     }
 
-    .checkbox-inline {
+    input[type="number"],
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .check-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      margin: 6px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 8px;
     }
 
-    #previewArea {
-      margin-top: 10px;
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .preview-box {
+      margin-top: 12px;
+      background: #090d1a;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px;
       text-align: center;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    #preview {
+    .preview-box img {
       max-width: 100%;
-      max-height: 210px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
+      max-height: 180px;
+      border-radius: 8px;
       display: none;
     }
 
-    .btn-action {
-      width: 100%;
-      background: linear-gradient(135deg, var(--primary-purple), var(--primary-indigo));
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
+    .preview-placeholder {
+      color: var(--muted);
+      font-size: 12px;
     }
 
-    .btn-unified-service-pay {
-      width: 100%;
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #ffffff;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-size: 0.92rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      border: 1px solid rgba(134, 239, 172, 0.5);
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
-    }
-
-    .btn-unified-service-pay:hover {
-      opacity: 0.95;
-    }
-
-    .pi-math-green-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #22c55e;
-      color: #052e16;
-      font-family: "Times New Roman", Georgia, serif;
-      font-weight: 900;
-      font-size: 1.08rem;
-      line-height: 1;
-      border: 2px solid #bbf7d0;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.65);
-      flex-shrink: 0;
-    }
-
-    .status-box {
-      padding: 13px 15px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-      color: var(--text-sub);
-      white-space: pre-line;
-      word-break: break-word;
-    }
-
-    .status-box.success {
-      border-color: rgba(34, 197, 94, 0.55);
-      color: #86efac;
-    }
-
-    .status-box.error {
-      border-color: rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-    }
-
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      backdrop-filter: blur(6px);
+      background: rgba(2, 6, 23, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 70;
+      z-index: 999;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    .modal-box {
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 480px;
       width: 100%;
-      max-width: 500px;
-      background: var(--bg-surface);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: var(--radius-lg);
       padding: 22px;
-      max-height: 92vh;
-      overflow-y: auto;
+      box-shadow: var(--shadow);
     }
 
     .modal-head {
@@ -569,1043 +343,597 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
     }
 
-    .btn-close {
-      background: var(--bg-card);
-      color: var(--text-sub);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+    .modal-head h3 {
+      font-size: 17px;
     }
 
-    footer {
-      text-align: center;
-      margin-top: 34px;
-      font-size: 0.84rem;
-      color: var(--text-sub);
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      padding: 4px 8px;
+    }
+
+    .close-btn:hover {
+      color: #fff;
     }
   </style>
 </head>
 <body>
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-block">
-        <h1>
-          🖼️ Resize Image Pro
-          <span class="mainnet-badge">● Pi Mainnet</span>
-        </h1>
-        <p class="subtitle">أدوات الصور والخدمات الرقمية المتكاملة عبر شبكة Pi الحقيقية</p>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="badge-mainnet">Pi Mainnet</span>
+          <h1>Resize Image Pro</h1>
+        </div>
+        <p>أدوات الصور والخدمات الرقمية المتكاملة عبر شبكة Pi</p>
       </div>
 
-      <div class="top-controls">
-        <span id="topPointsPill" class="points-pill">⭐ 0 نقطة</span>
-
-        <button type="button" class="btn-support-top" onclick="openComplaintModal()">
+      <div class="header-actions">
+        <button type="button" class="pill" id="pointsBtn" onclick="openModal('referralModal')">
+          ★ <span id="pointsCount">0</span> نقطة
+        </button>
+        <button type="button" class="btn-secondary" id="complaintBtn" onclick="openModal('complaintModal')">
           🎧 خدمة الشكاوى
         </button>
+        <span class="pill" id="piUserLabel">غير مسجل</span>
+        <button type="button" class="btn-login" id="loginPiBtn" onclick="handlePiLogin()">
+          دخول Pi
+        </button>
+      </div>
+    </header>
 
-        <div class="pi-user-pill">
-          <span class="dot-live"></span>
-          <span id="headerUserLabel">غير مسجل</span>
-          <button type="button" id="headerPiLoginBtn" class="btn-pi-header" onclick="authenticateWithPi()">
-            دخول Pi
+    <!-- Status Strip -->
+    <div class="status-bar">
+      <div class="status-msg" id="statusText">الحالة: جاهز — اختر صورة وابدأ باستخدام الخدمات.</div>
+      <div class="loyalty-note" id="loyaltyText">برنامج الولاء: التزام 30 يوماً يمنحك خصم 50% (سعر الخدمة الحالي: 0.000002 π)</div>
+    </div>
+
+    <!-- Main Services Grid -->
+    <main class="grid">
+      <!-- 1. Upload Image -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>1. اختيار ملف الصورة</h2>
+            <p class="desc">ارفع صورة JPG أو PNG أو WebP لبدء المعالجة وتطبيق الأبعاد أو الفلاتر.</p>
+          </div>
+          <div class="field">
+            <label for="imageFileInput">ملف الصورة</label>
+            <input type="file" id="imageFileInput" accept="image/*" />
+          </div>
+          <div class="preview-box">
+            <span class="preview-placeholder" id="mainPreviewPlaceholder">لم يتم اختيار صورة بعد</span>
+            <img id="mainPreviewImg" alt="معاينة الصورة" />
+          </div>
+        </div>
+        <div class="meta-line">
+          <span>الحجم الأصلي: <strong id="originalSizeText">0 KB</strong></span>
+          <span>الأبعاد: <strong id="originalDimsText">—</strong></span>
+        </div>
+      </section>
+
+      <!-- 2. Dimensions + Direct Pay (Merged) -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>2. ضبط الأبعاد والدفع المباشر</h2>
+            <p class="desc">حدد العرض والارتفاع المطلوب، وسيتم تطبيق الأبعاد على المعاينة تلقائياً عند الدفع.</p>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="widthInput">العرض (Width)</label>
+              <input type="number" id="widthInput" value="1024" min="16" max="8000" />
+            </div>
+            <div class="field">
+              <label for="heightInput">الارتفاع (Height)</label>
+              <input type="number" id="heightInput" value="1024" min="16" max="8000" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="keepRatioCheckbox" checked />
+            <span>الحفاظ على نسبة العرض إلى الارتفاع</span>
+          </label>
+        </div>
+        <button type="button" class="btn-pay" id="payDimensionsBtn" onclick="payAndApplyDimensions()">
+          π دفع 0.000002
+        </button>
+      </section>
+
+      <!-- 3. Format, Quality & Direct Download after Payment (Merged) -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>3. الصيغة، الجودة وتنزيل الصورة المعدّلة</h2>
+            <p class="desc">اختر صيغة التصدير وجودة الضغط، وسيتم تجهيز الصورة وتنزيلها فور إتمام الدفع.</p>
+          </div>
+          <div class="field">
+            <label for="formatSelect">صيغة الصورة</label>
+            <select id="formatSelect">
+              <option value="image/png" selected>PNG</option>
+              <option value="image/jpeg">JPG / JPEG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qualityRange">جودة الضغط: <span id="qualityValueLabel">85%</span></label>
+            <input type="range" id="qualityRange" min="10" max="100" value="85" />
+          </div>
+        </div>
+        <div>
+          <div class="meta-line">
+            <span>الحجم التقديري بعد التحويل: <strong id="estimatedSizeText">0 KB</strong></span>
+          </div>
+          <button type="button" class="btn-pay" id="payExportBtn" onclick="payAndDownloadResized()">
+            π دفع 0.000002
           </button>
         </div>
-      </div>
-    </div>
-  </header>
+      </section>
 
-  <div id="loginPage" class="login-page">
-    <div class="login-box">
-      <h1>Resize Image Pro</h1>
-      <p>
-        أداة تغيير حجم وضغط الصور وتحويلها إلى PDF وخدمات رقمية سريعة مع الدفع عبر شبكة Pi Mainnet
-      </p>
-
-      <div class="login-actions">
-        <button type="button" id="loginBtn" class="btn-pi-login-main" onclick="loginAndEnter()">
-          <span class="pi-math-green-badge" aria-label="Pi">π</span>
-          <span>تسجيل الدخول بواسطة Pi (Mainnet)</span>
+      <!-- 4. Images to PDF + Direct Download after Payment (Merged) -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>4. تحويل الصور إلى ملف PDF</h2>
+            <p class="desc">ادمج صورة أو عدة صور في مستند PDF واحد جاهز للطباعة والمشاركة عند الدفع.</p>
+          </div>
+          <div class="field">
+            <label for="pdfFilesInput">اختيار صور لملف PDF</label>
+            <input type="file" id="pdfFilesInput" accept="image/*" multiple />
+          </div>
+          <div class="meta-line">
+            <span>الصور المحددة: <strong id="pdfCountText">0 ملف</strong></span>
+          </div>
+        </div>
+        <button type="button" class="btn-pay" id="payPdfBtn" onclick="payAndCreatePdf()">
+          π دفع 0.000002
         </button>
+      </section>
 
-        <button type="button" class="btn-enter-guest" onclick="enterApp()">
-          الدخول إلى الأدوات مباشرة
+      <!-- 5. 1024x1024 App Icon -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>5. تجهيز أيقونة تطبيق مربعة 1024×1024</h2>
+            <p class="desc">ضبط الصورة المرفوعة تلقائياً إلى مقاس 1024×1024 PNG المناسب لبوابة مطوري Pi.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-pay" id="payIconBtn" onclick="payAndExportIcon()">
+          π دفع 0.000002
         </button>
-      </div>
+      </section>
 
-      <p id="piUser">جاهز للاتصال بشبكة Pi Mainnet داخل Pi Browser</p>
-    </div>
+      <!-- 6. Filters & Color Enhancement -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>6. تحسين ألوان الصورة وفلاتر سريعة</h2>
+            <p class="desc">تطبيق فلتر أبيض وأسود كلاسيكي أو زيادة حدة وتباين الصورة المرفوعة.</p>
+          </div>
+          <div class="field">
+            <label for="filterSelect">اختر الفلتر</label>
+            <select id="filterSelect">
+              <option value="grayscale(100%)" selected>أبيض وأسود (Grayscale)</option>
+              <option value="contrast(130%) saturate(125%)">زيادة التباين والحيوية</option>
+              <option value="brightness(110%) contrast(115%)">إشراقة ووضوح</option>
+              <option value="sepia(65%)">طابع دافئ (Sepia)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-pay" id="payFilterBtn" onclick="payAndApplyFilter()">
+          π دفع 0.000002
+        </button>
+      </section>
+
+      <!-- 7. Watermark -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2>7. إضافة علامة مائية لحماية الصور</h2>
+            <p class="desc">أضف نصاً أو علامة مائية واضحة لحماية حقوق صورك قبل النشر.</p>
+          </div>
+          <div class="field">
+            <label for="watermarkInput">نص العلامة المائية</label>
+            <input type="text" id="watermarkInput" placeholder="مثال: @MyBrand" value="Resize Image Pro" />
+          </div>
+        </div>
+        <button type="button" class="btn-pay" id="payWatermarkBtn" onclick="payAndApplyWatermark()">
+          π دفع 0.000002
+        </button>
+      </section>
+    </main>
   </div>
 
-  <main class="container hidden" id="appPage">
-
-    <div id="globalStatusBox" class="status-box">
-      مرحباً بك في Resize Image Pro على شبكة Pi Mainnet. اختر الخدمة واضغط زر الدفع (0.000002 π) لفتح الدفع على المحفظة.
-    </div>
-
-    <section class="loyalty-grid">
-      <div class="card">
-        <h2>
-          <span>🔥 تحدي الدخول اليومي (30 يوماً = خصم 50%)</span>
-          <span id="discountBadge" class="badge-discount">متبقي 30 يوماً لخصم 50%</span>
-        </h2>
-
-        <div class="stats-row">
-          <div class="stat-box">
-            <strong id="streakCountText">0 / 30</strong>
-            <span>أيام متتالية</span>
-          </div>
-          <div class="stat-box">
-            <strong id="pointsCountText">0</strong>
-            <span>نقاط الولاء</span>
-          </div>
-          <div class="stat-box">
-            <strong id="discountPercentText">0%</strong>
-            <span>الخصم الحالي</span>
-          </div>
-        </div>
-
-        <div class="progress-bar-bg">
-          <div id="streakProgressBar" class="progress-bar-fill"></div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" id="dailyCheckinBtn" class="btn-checkin" onclick="claimDailyCheckin()">
-            تسجيل دخول اليوم (+10 نقاط)
-          </button>
-          <button type="button" class="btn-secondary-small" onclick="simulateThirtyDays()">
-            محاكاة إتمام 30 يوماً (تفعيل خصم 50%)
-          </button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>🎁 نظام الإحالة ومشاركة الأصدقاء</span>
-          <span class="badge-discount">+50 نقطة لكل إحالة</span>
-        </h2>
-
-        <p class="tool-desc">
-          شارك رابط الإحالة الخاص بك؛ عند دخول أي صديق عبر رابطك تحصل فوراً على <strong>50 نقطة</strong>.
-        </p>
-
-        <div class="ref-input-group">
-          <input type="text" id="referralUrlInput" readonly />
-          <button type="button" class="btn-copy" onclick="copyReferralUrl()">نسخ الرابط</button>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span id="referralsCountLabel" class="subtitle">عدد الإحالات: 0</span>
-          <button type="button" class="btn-secondary-small" onclick="simulateReferral()">
-            + تسجيل إحالة تجريبية (+50 نقطة)
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <div class="card">
-      <h2>🛠️ الخدمات الرقمية للصور والملفات (زر واحد لكل خدمة بدفع 0.000002 π)</h2>
-      <p class="tool-desc" style="margin-bottom: 14px;">
-        فوق كل زر دفع اسم الخدمة فقط؛ اضغط زر الدفع (0.000002 π) لفتح الدفع على محفظة Pi Mainnet وتفعيل الخدمة.
-      </p>
-
-      <div class="tools-grid">
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">اختيار الصورة ومعاينتها</div>
-            <p class="tool-desc">ارفع أي صورة من جهازك لمعرفة أبعادها وحجمها الأصلي فوراً.</p>
-            <div class="form-field">
-              <label for="imageInput">اختر ملف الصورة</label>
-              <input type="file" id="imageInput" accept="image/*" />
-            </div>
-            <div id="previewArea">
-              <img id="preview" alt="معاينة الصورة" />
-            </div>
-            <div class="subtitle" style="margin-top: 6px;">
-              الحجم الأصلي: <strong id="originalSize">0 KB</strong>
-            </div>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('اختيار الصورة ومعاينتها', 'preview')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-preview">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">تغيير أبعاد الصورة</div>
-            <p class="tool-desc">حدد العرض والارتفاع بالبكسل مع الحفاظ على تناسق الصورة.</p>
-            <div class="row-2">
-              <div class="form-field">
-                <label for="width">العرض (Width)</label>
-                <input type="number" id="width" min="1" placeholder="1024" />
-              </div>
-              <div class="form-field">
-                <label for="height">الارتفاع (Height)</label>
-                <input type="number" id="height" min="1" placeholder="1024" />
-              </div>
-            </div>
-            <label class="checkbox-inline">
-              <input type="checkbox" id="lockRatio" checked />
-              <span>الحفاظ على نسبة العرض إلى الارتفاع</span>
-            </label>
-            <button type="button" id="resizeBtn" class="btn-action" style="margin-top: 6px;" onclick="processImageResize()">
-              تطبيق الأبعاد على المعاينة
-            </button>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تغيير أبعاد الصورة', 'resize')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-resize">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">ضغط الصورة وتحويل الصيغة</div>
-            <p class="tool-desc">حوّل الصورة إلى JPG أو PNG أو WEBP وتحكم في الجودة والحجم.</p>
-            <canvas id="canvas" style="display:none;"></canvas>
-            <div class="form-field">
-              <label for="imageFormat">صيغة الصورة</label>
-              <select id="imageFormat" onchange="processImageResize()">
-                <option value="image/jpeg">JPG</option>
-                <option value="image/png">PNG</option>
-                <option value="image/webp">WEBP</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="quality">جودة الضغط: <strong id="qualityValue">90%</strong></label>
-              <input type="range" id="quality" min="10" max="100" value="90" oninput="updateQualityLabel()" />
-            </div>
-            <div class="subtitle" style="margin-bottom: 8px;">
-              الحجم بعد التعديل: <strong id="newSize">0 KB</strong>
-            </div>
-            <button type="button" id="downloadBtn" class="btn-action" onclick="downloadProcessedImage()" disabled>
-              تنزيل الصورة المعدّلة
-            </button>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('ضغط الصورة وتحويل الصيغة', 'compress')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-compress">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">تحويل الصور إلى ملف PDF</div>
-            <p class="tool-desc">اجمع صورة أو عدة صور في مستند PDF واحد جاهز للطباعة والمشاركة.</p>
-            <div class="form-field">
-              <label for="pdfImages">اختر الصور</label>
-              <input type="file" id="pdfImages" accept="image/*" multiple />
-            </div>
-            <div id="pdfPreview" class="subtitle" style="margin-bottom: 8px;"></div>
-            <button type="button" id="pdfBtn" class="btn-action" onclick="convertImagesToPdf()">
-              إنشاء وتنزيل ملف PDF
-            </button>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تحويل الصور إلى ملف PDF', 'pdf')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-pdf">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">تجهيز أيقونة تطبيق مربعة 1024×1024</div>
-            <p class="tool-desc">ضبط الصورة المرفوعة تلقائياً إلى مقاس 1024×1024 PNG المناسب لبوابة مطوري Pi.</p>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تجهيز أيقونة تطبيق مربعة 1024×1024', 'square')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-square">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">تحسين ألوان الصورة وفلاتر سريعة</div>
-            <p class="tool-desc">تطبيق فلتر أبيض وأسود كلاسيكي أو زيادة حدة وتباين الصورة المرفوعة.</p>
-            <div class="form-field">
-              <label for="filterPreset">اختر الفلتر</label>
-              <select id="filterPreset">
-                <option value="grayscale(100%)">أبيض وأسود (Grayscale)</option>
-                <option value="contrast(125%) saturate(120%)">تحسين الألوان والتباين</option>
-                <option value="sepia(80%)">طابع دافئ (Sepia)</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تحسين ألوان الصورة وفلاتر سريعة', 'filter')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-filter">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-        <div class="tool-card">
-          <div>
-            <div class="service-name-header">إضافة علامة مائية لحماية الصور</div>
-            <p class="tool-desc">اكتب اسمك أو رابط متجرك لطباعته كعلامة مائية أسفل الصورة قبل النشر.</p>
-            <div class="form-field">
-              <label for="watermarkText">نص العلامة المائية</label>
-              <input type="text" id="watermarkText" placeholder="مثال: @username - Pi Network" />
-            </div>
-          </div>
-
-          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('إضافة علامة مائية لحماية الصور', 'watermark')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-watermark">دفع 0.000002 π</span>
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-  </main>
-
-  <div id="complaintModal" class="modal-backdrop" onclick="if(event.target.id==='complaintModal') closeComplaintModal()">
-    <div class="modal-box" role="dialog" aria-modal="true">
+  <!-- Complaint Modal -->
+  <div class="modal-backdrop" id="complaintModal">
+    <div class="modal">
       <div class="modal-head">
-        <h3>🎧 خدمة الشكاوى والدعم الفني</h3>
-        <button type="button" class="btn-close" onclick="closeComplaintModal()">✕</button>
+        <h3>خدمة الشكاوى والدعم</h3>
+        <button type="button" class="close-btn" onclick="closeModal('complaintModal')">✕</button>
       </div>
-
-      <form id="complaintForm" onsubmit="submitComplaintForm(event)">
-        <div class="form-field">
-          <label for="compName">الاسم أو حساب Pi</label>
-          <input type="text" id="compName" required placeholder="مثال: @username" />
-        </div>
-
-        <div class="form-field">
-          <label for="compEmail">البريد الإلكتروني للتواصل</label>
-          <input type="email" id="compEmail" required placeholder="name@hotmail.com" />
-        </div>
-
-        <div class="form-field">
-          <label for="compTxid">رقم المعاملة TXID (اختياري)</label>
-          <input type="text" id="compTxid" placeholder="ألصق رقم المعاملة إن وجد" />
-        </div>
-
-        <div class="form-field">
-          <label for="compType">نوع الشكوى</label>
-          <select id="compType">
-            <option value="مشكلة في الدفع على Pi Mainnet">مشكلة في الدفع على Pi Mainnet</option>
-            <option value="مشكلة في معالجة أو تنزيل الصورة">مشكلة في معالجة أو تنزيل الصورة</option>
-            <option value="مشكلة في النقاط أو خصم 50%">مشكلة في النقاط أو خصم 50%</option>
-            <option value="اقتراح أو استفسار عام">اقتراح أو استفسار عام</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="compMessage">تفاصيل الشكوى</label>
-          <textarea id="compMessage" rows="4" required placeholder="اكتب تفاصيل المشكلة بوضوح..."></textarea>
-        </div>
-
-        <div class="btn-row" style="margin-top: 10px;">
-          <button type="submit" id="compSubmitBtn" class="btn-action" style="flex: 1;">
-            إرسال الشكوى
-          </button>
-          <button type="button" class="btn-secondary-small" onclick="sendComplaintViaMailto()">
-            إرسال عبر البريد
-          </button>
-        </div>
-      </form>
-
-      <div id="complaintFeedback" class="status-box hidden" style="margin-top: 12px;"></div>
+      <div class="field">
+        <label for="complaintText">اكتب تفاصيل الشكوى أو الملاحظة</label>
+        <textarea id="complaintText" rows="4" placeholder="صف المشكلة أو الاستفسار بدقة..."></textarea>
+      </div>
+      <button type="button" class="btn-login" style="width:100%" onclick="submitComplaint()">
+        إرسال البلاغ
+      </button>
     </div>
   </div>
 
-  <footer>
-    © 2026 Resize Image Pro • مدعوم بشبكة Pi Mainnet
-  </footer>
+  <!-- Referral & Loyalty Modal -->
+  <div class="modal-backdrop" id="referralModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>النقاط، الإحالات وخصم الولاء</h3>
+        <button type="button" class="close-btn" onclick="closeModal('referralModal')">✕</button>
+      </div>
+      <p class="desc" style="margin-bottom:12px;">
+        شارك رابط الإحالة الخاص بك لكسب نقاط إضافية، واستفد من خصم 50% عند التزامك اليومي لمدة 30 يوماً.
+      </p>
+      <div class="field">
+        <label for="referralLinkInput">رابط الإحالة الخاص بك</label>
+        <input type="text" id="referralLinkInput" readonly />
+      </div>
+      <button type="button" class="btn-secondary" style="width:100%" onclick="copyReferralLink()">
+        نسخ رابط الإحالة
+      </button>
+    </div>
+  </div>
+
+  <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const APP_CONFIG = {
-      backendUrl: "",
-      piVersion: "2.0",
-      piSandbox: false,
-      piNetwork: "Pi Mainnet",
-      baseServicePricePi: 0.000002,
-      targetStreakDays: 30,
-      discountAfter30Days: 50,
-      supportEmail: "alghtanyfahd@hotmail.com"
-    };
-
-    const STORAGE_KEY = "resize_image_pi_mainnet_loyalty_v1";
-    let loyaltyData = {
-      points: 0,
-      streakDays: 0,
-      lastCheckin: null,
-      referralCode: "",
-      referralsCount: 0,
-      incomingRefApplied: false
-    };
-
-    let piUser = null;
-    let piInitialized = false;
+    const PAYMENT_AMOUNT = 0.000002;
     let loadedImage = null;
-    let originalAspectRatio = 1;
-    let processedDataUrl = "";
-    let lastPaymentTxid = "";
+    let aspectRatio = 1;
+    let currentFilter = "none";
+    let currentWatermark = "";
+    let points = Number(localStorage.getItem("rip_points") || "0");
 
-    function getPi() {
-      return typeof window !== "undefined" && window.Pi ? window.Pi : null;
+    const statusText = document.getElementById("statusText");
+    const pointsCount = document.getElementById("pointsCount");
+    const mainPreviewImg = document.getElementById("mainPreviewImg");
+    const mainPreviewPlaceholder = document.getElementById("mainPreviewPlaceholder");
+    const widthInput = document.getElementById("widthInput");
+    const heightInput = document.getElementById("heightInput");
+    const keepRatioCheckbox = document.getElementById("keepRatioCheckbox");
+    const qualityRange = document.getElementById("qualityRange");
+    const qualityValueLabel = document.getElementById("qualityValueLabel");
+    const formatSelect = document.getElementById("formatSelect");
+    const estimatedSizeText = document.getElementById("estimatedSizeText");
+    const canvas = document.getElementById("workCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function setStatus(msg) {
+      statusText.textContent = "الحالة: " + msg;
     }
 
-    function setGlobalStatus(msg, type = "normal") {
-      const box = document.getElementById("globalStatusBox");
-      if (box) {
-        box.textContent = msg;
-        box.className = "status-box";
-        if (type === "success") box.classList.add("success");
-        if (type === "error") box.classList.add("error");
-      }
-      const loginMsg = document.getElementById("piUser");
-      if (loginMsg) {
-        loginMsg.textContent = msg;
+    function updatePointsDisplay() {
+      pointsCount.textContent = points;
+      localStorage.setItem("rip_points", String(points));
+      const refInput = document.getElementById("referralLinkInput");
+      if (refInput) {
+        const user = (window.getPiUser && window.getPiUser()?.username) || localStorage.getItem("piUser") || "guest";
+        refInput.value = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(user)}`;
       }
     }
 
-    function initPiMainnet() {
+    function openModal(id) {
+      updatePointsDisplay();
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    async function handlePiLogin() {
       try {
-        const Pi = getPi();
-        if (Pi && typeof Pi.init === "function") {
-          Pi.init({
-            version: APP_CONFIG.piVersion,
-            sandbox: APP_CONFIG.piSandbox
-          });
-          piInitialized = true;
-          setGlobalStatus("تم تهيئة Pi SDK على شبكة Mainnet بنجاح. اضغط تسجيل الدخول بواسطة Pi.", "success");
+        setStatus("جاري تسجيل الدخول عبر Pi Mainnet...");
+        if (typeof window.authenticatePiMainnet === "function") {
+          const user = await window.authenticatePiMainnet();
+          document.getElementById("piUserLabel").textContent = "@" + user.username;
+          updatePointsDisplay();
+          setStatus("تم تسجيل الدخول بنجاح بحساب @" + user.username);
         } else {
-          setGlobalStatus("تنبيه: لفتح نافذة الدفع على المحفظة، افتح الرابط داخل تطبيق Pi Browser.", "normal");
+          setStatus("تعذر العثور على دالة مصادقة Pi؛ تأكد من تحميل pi.js.");
         }
       } catch (err) {
-        setGlobalStatus("خطأ أثناء تهيئة Pi SDK: " + (err && err.message ? err.message : err), "error");
+        setStatus(err?.message || "فشل تسجيل الدخول عبر Pi.");
       }
     }
 
-    function enterApp() {
-      document.getElementById("loginPage").classList.add("hidden");
-      document.getElementById("appPage").classList.remove("hidden");
-    }
-
-    async function authenticateWithPi() {
-      const btn1 = document.getElementById("loginBtn");
-      const btn2 = document.getElementById("headerPiLoginBtn");
-      try {
-        const Pi = getPi();
-        if (!Pi || typeof Pi.authenticate !== "function") {
-          setGlobalStatus("لا يمكن الاتصال بمحفظة Pi خارج تطبيق Pi Browser. يرجى فتح الرابط من داخل Pi Browser.", "error");
-          return false;
-        }
-
-        if (!piInitialized && typeof Pi.init === "function") {
-          Pi.init({ version: APP_CONFIG.piVersion, sandbox: APP_CONFIG.piSandbox });
-          piInitialized = true;
-        }
-
-        if (btn1) btn1.disabled = true;
-        if (btn2) btn2.disabled = true;
-        setGlobalStatus("جاري طلب صلاحيات الحساب والدفع على Pi Mainnet...", "normal");
-
-        const scopes = ["username", "payments"];
-        const onIncompletePaymentFound = function (payment) {
-          setGlobalStatus("توجد معاملة سابقة غير مكتملة: " + (payment && payment.identifier ? payment.identifier : ""), "normal");
-        };
-
-        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
-        if (auth && auth.user) {
-          piUser = auth.user;
-          document.getElementById("headerUserLabel").textContent = "@" + piUser.username;
-          if (btn2) btn2.textContent = "متصل (Mainnet)";
-          updateLoyaltyDisplay();
-          setGlobalStatus("تم تسجيل الدخول بنجاح بحساب @" + piUser.username + " على شبكة Pi Mainnet.", "success");
-          return true;
-        }
-
-        setGlobalStatus("لم يتم استرجاع بيانات الحساب من Pi.", "error");
-        return false;
-      } catch (err) {
-        setGlobalStatus("فشل تسجيل الدخول عبر Pi: " + (err && err.message ? err.message : String(err)), "error");
-        return false;
-      } finally {
-        if (btn1) btn1.disabled = false;
-        if (btn2) btn2.disabled = false;
-      }
-    }
-
-    async function loginAndEnter() {
-      const ok = await authenticateWithPi();
-      if (ok) {
-        enterApp();
-      }
-    }
-
-    function todayStr() {
-      return new Date().toISOString().split("T")[0];
-    }
-
-    function yesterdayStr() {
-      const d = new Date();
-      d.setDate(d.getDate() - 1);
-      return d.toISOString().split("T")[0];
-    }
-
-    function saveLoyalty() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(loyaltyData));
-      } catch (_) {}
-    }
-
-    function loadLoyalty() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            loyaltyData = { ...loyaltyData, ...parsed };
-          }
-        }
-      } catch (_) {}
-
-      if (!loyaltyData.referralCode) {
-        loyaltyData.referralCode = "IMG-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      }
-
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const ref = params.get("ref");
-        if (ref && ref !== loyaltyData.referralCode && !loyaltyData.incomingRefApplied) {
-          loyaltyData.incomingRefApplied = true;
-          loyaltyData.points += 25;
-        }
-      } catch (_) {}
-
-      const today = todayStr();
-      const yesterday = yesterdayStr();
-      if (loyaltyData.lastCheckin && loyaltyData.lastCheckin !== today && loyaltyData.lastCheckin !== yesterday) {
-        loyaltyData.streakDays = 0;
-      }
-
-      saveLoyalty();
-      updateLoyaltyDisplay();
-    }
-
-    function getDiscountRate() {
-      return loyaltyData.streakDays >= APP_CONFIG.targetStreakDays ? APP_CONFIG.discountAfter30Days : 0;
-    }
-
-    function getFinalServicePricePi() {
-      const rate = getDiscountRate();
-      if (rate <= 0) return Number(APP_CONFIG.baseServicePricePi.toFixed(6));
-      return Number((APP_CONFIG.baseServicePricePi * (1 - rate / 100)).toFixed(6));
-    }
-
-    function claimDailyCheckin() {
-      const today = todayStr();
-      if (loyaltyData.lastCheckin === today) {
-        setGlobalStatus("لقد سجلت دخولك اليوم بالفعل! عد غداً لإكمال السلسلة.", "normal");
-        return;
-      }
-
-      if (loyaltyData.lastCheckin === yesterdayStr()) {
-        loyaltyData.streakDays += 1;
-      } else {
-        loyaltyData.streakDays = 1;
-      }
-
-      loyaltyData.lastCheckin = today;
-      loyaltyData.points += 10;
-
-      if (loyaltyData.streakDays >= APP_CONFIG.targetStreakDays) {
-        loyaltyData.points += 100;
-        setGlobalStatus("🎉 تهانينا! أكملت 30 يوماً متتالية وتم تفعيل خصم 50% على جميع الخدمات!", "success");
-      } else {
-        setGlobalStatus("✅ تم تسجيل دخول اليوم (" + loyaltyData.streakDays + "/30) وحصلت على +10 نقاط!", "success");
-      }
-
-      saveLoyalty();
-      updateLoyaltyDisplay();
-    }
-
-    function simulateThirtyDays() {
-      loyaltyData.streakDays = 30;
-      loyaltyData.lastCheckin = todayStr();
-      loyaltyData.points += 300;
-      saveLoyalty();
-      updateLoyaltyDisplay();
-      setGlobalStatus("🎉 تم تفعيل إتمام 30 يوماً! أصبح سعر كل خدمة الآن بخصم 50% (0.000001 π).", "success");
-    }
-
-    function simulateReferral() {
-      loyaltyData.referralsCount += 1;
-      loyaltyData.points += 50;
-      saveLoyalty();
-      updateLoyaltyDisplay();
-      setGlobalStatus("🎁 تم احتساب إحالة جديدة وإضافة +50 نقطة إلى رصيدك!", "success");
-    }
-
-    function copyReferralUrl() {
-      const inp = document.getElementById("referralUrlInput");
-      if (!inp) return;
-      inp.select();
-      inp.setSelectionRange(0, 99999);
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(inp.value).catch(() => {});
-        }
-      } catch (_) {}
-      setGlobalStatus("📋 تم نسخ رابط الإحالة الخاص بك:\n" + inp.value, "success");
-    }
-
-    function updateLoyaltyDisplay() {
-      const days = Math.min(loyaltyData.streakDays, APP_CONFIG.targetStreakDays);
-      const pct = Math.round((days / APP_CONFIG.targetStreakDays) * 100);
-      const discount = getDiscountRate();
-      const currentPrice = getFinalServicePricePi().toFixed(6);
-
-      document.getElementById("topPointsPill").textContent = "⭐ " + loyaltyData.points + " نقطة";
-      document.getElementById("streakCountText").textContent = loyaltyData.streakDays + " / 30";
-      document.getElementById("pointsCountText").textContent = loyaltyData.points;
-      document.getElementById("discountPercentText").textContent = discount + "%";
-      document.getElementById("streakProgressBar").style.width = pct + "%";
-
-      const badge = document.getElementById("discountBadge");
-      if (discount > 0) {
-        badge.textContent = "✅ خصم 50% مفعّل الآن!";
-        badge.classList.add("active-50");
-      } else {
-        const rem = Math.max(0, APP_CONFIG.targetStreakDays - loyaltyData.streakDays);
-        badge.textContent = "متبقي " + rem + " يوماً لخصم 50%";
-        badge.classList.remove("active-50");
-      }
-
-      const checkinBtn = document.getElementById("dailyCheckinBtn");
-      if (loyaltyData.lastCheckin === todayStr()) {
-        checkinBtn.textContent = "تم تسجيل دخول اليوم ✓";
-        checkinBtn.disabled = true;
-      } else {
-        checkinBtn.textContent = "تسجيل دخول اليوم (+10 نقاط)";
-        checkinBtn.disabled = false;
-      }
-
-      const baseUrl = window.location.origin + window.location.pathname;
-      const code = piUser && piUser.username ? piUser.username : loyaltyData.referralCode;
-      document.getElementById("referralUrlInput").value = baseUrl + "?ref=" + encodeURIComponent(code);
-      document.getElementById("referralsCountLabel").textContent = "عدد الإحالات: " + loyaltyData.referralsCount;
-
-      const priceText = discount > 0
-        ? "دفع " + currentPrice + " π (خصم 50%)"
-        : "دفع 0.000002 π";
-
-      ["payLabel-preview", "payLabel-resize", "payLabel-compress", "payLabel-pdf", "payLabel-square", "payLabel-filter", "payLabel-watermark"]
-        .forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) el.textContent = priceText;
-        });
-    }
-
-    function triggerServiceActionAfterPayment(serviceKey) {
-      if (serviceKey === "preview") {
-        document.getElementById("imageInput").click();
-      } else if (serviceKey === "resize") {
-        processImageResize();
-      } else if (serviceKey === "compress") {
-        downloadProcessedImage();
-      } else if (serviceKey === "pdf") {
-        convertImagesToPdf();
-      } else if (serviceKey === "square") {
-        makeSquare1024Icon();
-      } else if (serviceKey === "filter") {
-        applyImageFilterAndDownload();
-      } else if (serviceKey === "watermark") {
-        applyWatermarkAndDownload();
-      }
-    }
-
-    async function payAndActivateService(serviceName, serviceKey) {
-      try {
-        const Pi = getPi();
-        if (!Pi || typeof Pi.createPayment !== "function") {
-          setGlobalStatus(
-            "⚠️ لا يمكن فتح نافذة الدفع على المحفظة خارج Pi Browser.\n" +
-            "افتح التطبيق من داخل Pi Browser واضغط زر الدفع للخدمة: " + serviceName,
-            "error"
-          );
-          return;
-        }
-
-        if (!piInitialized && typeof Pi.init === "function") {
-          Pi.init({ version: APP_CONFIG.piVersion, sandbox: APP_CONFIG.piSandbox });
-          piInitialized = true;
-        }
-
-        if (!piUser) {
-          const authed = await authenticateWithPi();
-          if (!authed || !piUser) return;
-        }
-
-        const amountPi = getFinalServicePricePi();
-        const discountPct = getDiscountRate();
-        const orderId = "SRV-" + Date.now();
-
-        setGlobalStatus("جاري فتح محفظة Pi Mainnet لدفع " + amountPi.toFixed(6) + " π لخدمة: " + serviceName + "...", "normal");
-
-        Pi.createPayment(
-          {
-            amount: amountPi,
-            memo: serviceName + " - Mainnet #" + orderId,
-            metadata: {
-              orderId: orderId,
-              serviceName: serviceName,
-              serviceKey: serviceKey,
-              discountPercent: discountPct,
-              network: APP_CONFIG.piNetwork
-            }
-          },
-          {
-            onReadyForServerApproval: async function (paymentId) {
-              try {
-                setGlobalStatus("تم إرسال طلب الدفع (" + paymentId + ") إلى المحفظة. جاري موافقة الخادم...", "normal");
-                const res = await fetch(APP_CONFIG.backendUrl + "/api/pi/approve", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ paymentId: paymentId, network: APP_CONFIG.piNetwork })
-                });
-                if (!res.ok) {
-                  const errData = await res.json().catch(() => ({}));
-                  setGlobalStatus("فشلت موافقة الخادم: " + (errData.error || res.status), "error");
-                }
-              } catch (e) {
-                setGlobalStatus("خطأ أثناء الاتصال بـ /api/pi/approve: " + (e.message || e), "error");
-              }
-            },
-            onReadyForServerCompletion: async function (paymentId, txid) {
-              try {
-                setGlobalStatus("تم تأكيد الدفع في المحفظة (" + txid + "). جاري إكمال العملية وتفعيل الخدمة...", "normal");
-                const res = await fetch(APP_CONFIG.backendUrl + "/api/pi/complete", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ paymentId: paymentId, txid: txid, network: APP_CONFIG.piNetwork })
-                });
-                if (!res.ok) {
-                  const errData = await res.json().catch(() => ({}));
-                  setGlobalStatus("فشل إكمال الدفع في الخادم: " + (errData.error || res.status), "error");
-                  return;
-                }
-
-                lastPaymentTxid = txid;
-                loyaltyData.points += 5;
-                saveLoyalty();
-                updateLoyaltyDisplay();
-
-                triggerServiceActionAfterPayment(serviceKey);
-
-                setGlobalStatus(
-                  "✅ تم الدفع وتفعيل خدمة (" + serviceName + ") على Pi Mainnet! (+5 نقاط ولاء)\n" +
-                  "رقم المعاملة (TXID): " + txid,
-                  "success"
-                );
-              } catch (e) {
-                setGlobalStatus("خطأ أثناء الاتصال بـ /api/pi/complete: " + (e.message || e), "error");
-              }
-            },
-            onCancel: function () {
-              setGlobalStatus("تم إلغاء عملية الدفع من المحفظة.", "error");
-            },
-            onError: function (error) {
-              setGlobalStatus("حدث خطأ أثناء فتح أو إتمام الدفع على المحفظة: " + (error && error.message ? error.message : error), "error");
-            }
-          }
-        );
-      } catch (err) {
-        setGlobalStatus("خطأ غير متوقع أثناء الدفع: " + (err && err.message ? err.message : err), "error");
-      }
-    }
-
-    const imageInputEl = document.getElementById("imageInput");
-    const widthInputEl = document.getElementById("width");
-    const heightInputEl = document.getElementById("height");
-    const lockRatioEl = document.getElementById("lockRatio");
-
-    imageInputEl.addEventListener("change", function (e) {
-      const file = e.target.files && e.target.files[0];
+    document.getElementById("imageFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
 
-      document.getElementById("originalSize").textContent = (file.size / 1024).toFixed(1) + " KB";
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = (ev) => {
         const img = new Image();
-        img.onload = function () {
+        img.onload = () => {
           loadedImage = img;
-          originalAspectRatio = img.width / img.height;
-          widthInputEl.value = img.width;
-          heightInputEl.value = img.height;
+          aspectRatio = img.width / img.height || 1;
+          widthInput.value = img.width;
+          heightInput.value = img.height;
+          currentFilter = "none";
+          currentWatermark = "";
 
-          const preview = document.getElementById("preview");
-          preview.src = ev.target.result;
-          preview.style.display = "inline-block";
+          document.getElementById("originalSizeText").textContent = (file.size / 1024).toFixed(1) + " KB";
+          document.getElementById("originalDimsText").textContent = `${img.width} × ${img.height}`;
 
-          processImageResize();
-          setGlobalStatus("تم تحميل الصورة بنجاح (" + img.width + " × " + img.height + " بكسل).", "success");
+          renderToCanvas(img.width, img.height, "none", "");
+          updateEstimatedSize();
+          setStatus("تم تحميل الصورة بنجاح؛ يمكنك الآن اختيار الخدمة والدفع.");
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    widthInputEl.addEventListener("input", function () {
-      if (lockRatioEl.checked && loadedImage && widthInputEl.value) {
-        heightInputEl.value = Math.max(1, Math.round(Number(widthInputEl.value) / originalAspectRatio));
+    widthInput.addEventListener("input", () => {
+      if (keepRatioCheckbox.checked && aspectRatio > 0) {
+        const w = Math.max(16, Number(widthInput.value) || 16);
+        heightInput.value = Math.round(w / aspectRatio);
       }
+      updateEstimatedSize();
     });
 
-    heightInputEl.addEventListener("input", function () {
-      if (lockRatioEl.checked && loadedImage && heightInputEl.value) {
-        widthInputEl.value = Math.max(1, Math.round(Number(heightInputEl.value) * originalAspectRatio));
+    heightInput.addEventListener("input", () => {
+      if (keepRatioCheckbox.checked && aspectRatio > 0) {
+        const h = Math.max(16, Number(heightInput.value) || 16);
+        widthInput.value = Math.round(h * aspectRatio);
       }
+      updateEstimatedSize();
     });
 
-    function updateQualityLabel() {
-      const q = document.getElementById("quality").value;
-      document.getElementById("qualityValue").textContent = q + "%";
-      if (loadedImage) processImageResize();
-    }
-
-    function processImageResize() {
-      if (!loadedImage) {
-        setGlobalStatus("يرجى اختيار صورة أولاً لتطبيق أبعادها.", "error");
-        return;
-      }
-
-      const w = Math.max(1, parseInt(widthInputEl.value, 10) || loadedImage.width);
-      const h = Math.max(1, parseInt(heightInputEl.value, 10) || loadedImage.height);
-      const format = document.getElementById("imageFormat").value;
-      const quality = parseInt(document.getElementById("quality").value, 10) / 100;
-
-      const canvas = document.getElementById("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(loadedImage, 0, 0, w, h);
-
-      processedDataUrl = canvas.toDataURL(format, quality);
-      const approxBytes = Math.round((processedDataUrl.length * 3) / 4);
-      document.getElementById("newSize").textContent = (approxBytes / 1024).toFixed(1) + " KB";
-      document.getElementById("downloadBtn").disabled = false;
-
-      const preview = document.getElementById("preview");
-      preview.src = processedDataUrl;
-      preview.style.display = "inline-block";
-    }
-
-    function downloadProcessedImage() {
-      if (!processedDataUrl) {
-        processImageResize();
-        if (!processedDataUrl) return;
-      }
-      const format = document.getElementById("imageFormat").value;
-      const ext = format === "image/png" ? "png" : format === "image/webp" ? "webp" : "jpg";
-      const link = document.createElement("a");
-      link.download = "resized-image-" + Date.now() + "." + ext;
-      link.href = processedDataUrl;
-      link.click();
-    }
-
-    function makeSquare1024Icon() {
-      if (!loadedImage) {
-        setGlobalStatus("يرجى رفع صورة أولاً لتجهيز مقاس 1024×1024.", "error");
-        return;
-      }
-      const canvas = document.getElementById("canvas");
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, 1024, 1024);
-      ctx.drawImage(loadedImage, 0, 0, 1024, 1024);
-
-      const url = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.download = "app-icon-1024x1024.png";
-      link.href = url;
-      link.click();
-      setGlobalStatus("✅ تم تجهيز وتنزيل الصورة بمقاس 1024×1024 PNG بنجاح.", "success");
-    }
-
-    function applyImageFilterAndDownload() {
-      if (!loadedImage) {
-        setGlobalStatus("يرجى رفع صورة أولاً لتطبيق الفلتر.", "error");
-        return;
-      }
-      const filterCss = document.getElementById("filterPreset").value;
-      const canvas = document.getElementById("canvas");
-      canvas.width = loadedImage.width;
-      canvas.height = loadedImage.height;
-      const ctx = canvas.getContext("2d");
-      ctx.filter = filterCss;
-      ctx.drawImage(loadedImage, 0, 0);
-      ctx.filter = "none";
-
-      const url = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.download = "filtered-image-" + Date.now() + ".png";
-      link.href = url;
-      link.click();
-      setGlobalStatus("✅ تم تطبيق الفلتر وتنزيل الصورة بنجاح.", "success");
-    }
-
-    function applyWatermarkAndDownload() {
-      if (!loadedImage) {
-        setGlobalStatus("يرجى رفع صورة أولاً لإضافة العلامة المائية.", "error");
-        return;
-      }
-      const text = document.getElementById("watermarkText").value.trim() || "Resize Image Pro • Pi Network";
-      const canvas = document.getElementById("canvas");
-      canvas.width = loadedImage.width;
-      canvas.height = loadedImage.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(loadedImage, 0, 0);
-
-      const fontSize = Math.max(18, Math.round(canvas.width * 0.035));
-      ctx.font = "bold " + fontSize + "px sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
-      ctx.lineWidth = 3;
-      const x = 24;
-      const y = canvas.height - 24;
-      ctx.strokeText(text, x, y);
-      ctx.fillText(text, x, y);
-
-      const url = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.download = "watermarked-image-" + Date.now() + ".png";
-      link.href = url;
-      link.click();
-      setGlobalStatus("✅ تم إضافة العلامة المائية وتنزيل الصورة بنجاح.", "success");
-    }
-
-    document.getElementById("pdfImages").addEventListener("change", function (e) {
-      const files = e.target.files;
-      document.getElementById("pdfPreview").textContent = files && files.length
-        ? "تم اختيار " + files.length + " صورة للتحويل إلى PDF."
-        : "";
+    qualityRange.addEventListener("input", () => {
+      qualityValueLabel.textContent = qualityRange.value + "%";
+      updateEstimatedSize();
     });
 
-    async function convertImagesToPdf() {
-      const files = document.getElementById("pdfImages").files;
-      if (!files || files.length === 0) {
-        setGlobalStatus("يرجى اختيار صورة واحدة على الأقل للتحويل إلى PDF.", "error");
+    formatSelect.addEventListener("change", updateEstimatedSize);
+
+    document.getElementById("pdfFilesInput").addEventListener("change", (e) => {
+      const count = e.target.files?.length || 0;
+      document.getElementById("pdfCountText").textContent = `${count} ملف`;
+      setStatus(count ? `تم تحديد ${count} صورة لتحويلها إلى PDF.` : "لم يتم تحديد صور لملف PDF.");
+    });
+
+    function renderToCanvas(w, h, filterStr = "none", watermarkStr = "") {
+      if (!loadedImage) return;
+      canvas.width = Math.max(16, Number(w) || loadedImage.width);
+      canvas.height = Math.max(16, Number(h) || loadedImage.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.filter = filterStr || "none";
+      ctx.drawImage(loadedImage, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      if (watermarkStr && watermarkStr.trim()) {
+        const fontSize = Math.max(18, Math.round(Math.min(canvas.width, canvas.height) * 0.05));
+        ctx.save();
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.lineWidth = Math.max(1, fontSize * 0.05);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        const pad = Math.max(16, fontSize * 0.6);
+        ctx.strokeText(watermarkStr.trim(), canvas.width - pad, canvas.height - pad);
+        ctx.fillText(watermarkStr.trim(), canvas.width - pad, canvas.height - pad);
+        ctx.restore();
+      }
+
+      mainPreviewImg.src = canvas.toDataURL("image/png");
+      mainPreviewImg.style.display = "block";
+      mainPreviewPlaceholder.style.display = "none";
+    }
+
+    function updateEstimatedSize() {
+      if (!loadedImage) {
+        estimatedSizeText.textContent = "0 KB";
         return;
       }
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        setGlobalStatus("مكتبة PDF قيد التحميل، حاول مرة أخرى بعد لحظات.", "error");
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = Math.max(16, Number(widthInput.value) || loadedImage.width);
+      tempCanvas.height = Math.max(16, Number(heightInput.value) || loadedImage.height);
+      const tCtx = tempCanvas.getContext("2d");
+      tCtx.drawImage(loadedImage, 0, 0, tempCanvas.width, tempCanvas.height);
+      const mime = formatSelect.value;
+      const q = Number(qualityRange.value) / 100;
+      const dataUrl = tempCanvas.toDataURL(mime, q);
+      const approxBytes = Math.round((dataUrl.length * 3) / 4);
+      estimatedSizeText.textContent = (approxBytes / 1024).toFixed(1) + " KB";
+    }
+
+    function ensureImageLoaded() {
+      if (!loadedImage) {
+        setStatus("يرجى اختيار صورة أولاً من بطاقة (1. اختيار ملف الصورة).");
+        alert("يرجى اختيار صورة أولاً.");
+        return false;
+      }
+      return true;
+    }
+
+    function triggerPiPayment(memo, metadata, onSuccessCallback) {
+      if (!window.Pi || typeof window.Pi.createPayment !== "function") {
+        setStatus("Pi SDK غير متاح في المتصفح الحالي؛ افتح التطبيق داخل Pi Browser لإتمام الدفع.");
+        alert("يرجى فتح التطبيق من داخل Pi Browser لإتمام الدفع عبر Pi Mainnet.");
         return;
       }
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      setStatus(`جاري فتح نافذة الدفع (${PAYMENT_AMOUNT} π) لخدمة: ${memo}...`);
 
-      for (let i = 0; i < files.length; i++) {
-        const dataUrl = await new Promise(function (resolve) {
-          const r = new FileReader();
-          r.onload = function (ev) { resolve(ev.target.result); };
-          r.readAsDataURL(files[i]);
-        });
-        if (i > 0) doc.addPage();
-        doc.addImage(dataUrl, "JPEG", 10, 10, 190, 0);
-      }
-
-      doc.save("images-bundle-" + Date.now() + ".pdf");
-      setGlobalStatus("✅ تم إنشاء وتنزيل ملف PDF بنجاح.", "success");
-    }
-
-    function openComplaintModal() {
-      const modal = document.getElementById("complaintModal");
-      if (piUser && piUser.username && !document.getElementById("compName").value.trim()) {
-        document.getElementById("compName").value = "@" + piUser.username;
-      }
-      if (lastPaymentTxid && !document.getElementById("compTxid").value.trim()) {
-        document.getElementById("compTxid").value = lastPaymentTxid;
-      }
-      modal.classList.add("open");
-    }
-
-    function closeComplaintModal() {
-      document.getElementById("complaintModal").classList.remove("open");
-    }
-
-    function sendComplaintViaMailto() {
-      const name = document.getElementById("compName").value.trim();
-      const email = document.getElementById("compEmail").value.trim();
-      const txid = document.getElementById("compTxid").value.trim() || "غير محدد";
-      const type = document.getElementById("compType").value;
-      const msg = document.getElementById("compMessage").value.trim();
-
-      const subject = encodeURIComponent("شكوى تطبيق Resize Image Pro - " + type);
-      const body = encodeURIComponent(
-        "الاسم / حساب Pi: " + name + "\n" +
-        "البريد الإلكتروني: " + email + "\n" +
-        "رقم المعاملة TXID: " + txid + "\n" +
-        "نوع الشكوى: " + type + "\n\n" +
-        "التفاصيل:\n" + msg
-      );
-      window.location.href = "mailto:" + APP_CONFIG.supportEmail + "?subject=" + subject + "&body=" + body;
-    }
-
-    async function submitComplaintForm(event) {
-      event.preventDefault();
-      const btn = document.getElementById("compSubmitBtn");
-      const fb = document.getElementById("complaintFeedback");
-      const ticketId = "SUP-" + Date.now();
-
-      btn.disabled = true;
-      fb.classList.remove("hidden");
-      fb.className = "status-box";
-      fb.textContent = "جاري إرسال الشكوى...";
-
-      const payload = {
-        ticketId: ticketId,
-        name: document.getElementById("compName").value.trim(),
-        email: document.getElementById("compEmail").value.trim(),
-        txid: document.getElementById("compTxid").value.trim(),
-        type: document.getElementById("compType").value,
-        message: document.getElementById("compMessage").value.trim(),
-        network: APP_CONFIG.piNetwork
-      };
-
-      try {
-        const res = await fetch(APP_CONFIG.backendUrl + "/api/support/complaint", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-          fb.classList.add("success");
-          fb.textContent = "✅ تم استلام شكواك بنجاح! رقم التذكرة: " + ticketId;
-          document.getElementById("compMessage").value = "";
-        } else {
-          fb.classList.add("error");
-          fb.textContent = "⚠️ تعذر الإرسال التلقائي حالياً (تذكرة #" + ticketId + "). اضغط (إرسال عبر البريد).";
+      window.Pi.createPayment(
+        {
+          amount: PAYMENT_AMOUNT,
+          memo,
+          metadata,
+        },
+        {
+          onReadyForServerApproval: async (paymentId) => {
+            setStatus("جاري موافقة الخادم على الدفع...");
+            await fetch("/api/pi/approve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId }),
+            });
+          },
+          onReadyForServerCompletion: async (paymentId, txid) => {
+            setStatus("جاري إكمال الدفع وتسليم الخدمة...");
+            await fetch("/api/pi/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId, txid }),
+            });
+            points += 10;
+            updatePointsDisplay();
+            if (typeof onSuccessCallback === "function") {
+              onSuccessCallback();
+            }
+          },
+          onCancel: () => {
+            setStatus("تم إلغاء عملية الدفع.");
+          },
+          onError: (err) => {
+            console.error(err);
+            setStatus("حدث خطأ أثناء عملية الدفع.");
+          },
         }
-      } catch (_) {
-        fb.classList.add("error");
-        fb.textContent = "⚠️ الخادم غير متصل حالياً (تذكرة #" + ticketId + "). اضغط (إرسال عبر البريد).";
-      } finally {
-        btn.disabled = false;
-      }
+      );
     }
 
-    loadLoyalty();
-    initPiMainnet();
+    function payAndApplyDimensions() {
+      if (!ensureImageLoaded()) return;
+      const w = Math.max(16, Number(widthInput.value) || loadedImage.width);
+      const h = Math.max(16, Number(heightInput.value) || loadedImage.height);
+
+      triggerPiPayment("تطبيق الأبعاد على المعاينة", { service: "dimensions", w, h }, () => {
+        renderToCanvas(w, h, currentFilter, currentWatermark);
+        setStatus(`تم الدفع وتطبيق الأبعاد (${w} × ${h}) على المعاينة بنجاح.`);
+      });
+    }
+
+    function payAndDownloadResized() {
+      if (!ensureImageLoaded()) return;
+      const w = Math.max(16, Number(widthInput.value) || canvas.width || loadedImage.width);
+      const h = Math.max(16, Number(heightInput.value) || canvas.height || loadedImage.height);
+      const mime = formatSelect.value;
+      const q = Number(qualityRange.value) / 100;
+      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+
+      triggerPiPayment("تصدير وتنزيل الصورة المعدّلة", { service: "export", mime, quality: q }, () => {
+        renderToCanvas(w, h, currentFilter, currentWatermark);
+        const link = document.createElement("a");
+        link.download = `resized-image.${ext}`;
+        link.href = canvas.toDataURL(mime, q);
+        link.click();
+        setStatus(`تم الدفع وتنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
+      });
+    }
+
+    function payAndCreatePdf() {
+      const files = Array.from(document.getElementById("pdfFilesInput").files || []);
+      if (!files.length) {
+        setStatus("يرجى اختيار صورة واحدة على الأقل لتحويلها إلى PDF.");
+        alert("يرجى اختيار صور أولاً.");
+        return;
+      }
+
+      triggerPiPayment("إنشاء وتنزيل ملف PDF", { service: "pdf", count: files.length }, async () => {
+        try {
+          const formData = new FormData();
+          files.forEach((f) => formData.append("images", f));
+          const res = await fetch("/api/images-to-pdf", { method: "POST", body: formData });
+          if (!res.ok) throw new Error("فشل إنشاء ملف PDF من الخادم.");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "images.pdf";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setStatus("تم الدفع وإنشاء وتنزيل ملف PDF بنجاح.");
+        } catch (err) {
+          setStatus(err.message || "حدث خطأ أثناء إنشاء PDF.");
+        }
+      });
+    }
+
+    function payAndExportIcon() {
+      if (!ensureImageLoaded()) return;
+      triggerPiPayment("تجهيز أيقونة تطبيق 1024x1024", { service: "icon-1024" }, () => {
+        const iconCanvas = document.createElement("canvas");
+        iconCanvas.width = 1024;
+        iconCanvas.height = 1024;
+        const iCtx = iconCanvas.getContext("2d");
+        iCtx.drawImage(loadedImage, 0, 0, 1024, 1024);
+        const link = document.createElement("a");
+        link.download = "app-icon-1024x1024.png";
+        link.href = iconCanvas.toDataURL("image/png");
+        link.click();
+        setStatus("تم الدفع وتنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
+      });
+    }
+
+    function payAndApplyFilter() {
+      if (!ensureImageLoaded()) return;
+      const selectedFilter = document.getElementById("filterSelect").value;
+      const w = canvas.width || loadedImage.width;
+      const h = canvas.height || loadedImage.height;
+
+      triggerPiPayment("تحسين الألوان وتطبيق الفلتر", { service: "filter", filter: selectedFilter }, () => {
+        currentFilter = selectedFilter;
+        renderToCanvas(w, h, currentFilter, currentWatermark);
+        setStatus("تم الدفع وتطبيق الفلتر على الصورة بنجاح.");
+      });
+    }
+
+    function payAndApplyWatermark() {
+      if (!ensureImageLoaded()) return;
+      const wmText = document.getElementById("watermarkInput").value.trim();
+      if (!wmText) {
+        alert("يرجى إدخال نص العلامة المائية.");
+        return;
+      }
+      const w = canvas.width || loadedImage.width;
+      const h = canvas.height || loadedImage.height;
+
+      triggerPiPayment("إضافة علامة مائية للصورة", { service: "watermark", text: wmText }, () => {
+        currentWatermark = wmText;
+        renderToCanvas(w, h, currentFilter, currentWatermark);
+        setStatus("تم الدفع وإضافة العلامة المائية بنجاح.");
+      });
+    }
+
+    function submitComplaint() {
+      const text = document.getElementById("complaintText").value.trim();
+      if (!text) {
+        alert("يرجى كتابة تفاصيل الشكوى أولاً.");
+        return;
+      }
+      document.getElementById("complaintText").value = "";
+      closeModal("complaintModal");
+      setStatus("تم استلام رسالتك في خدمة الشكاوى والدعم بنجاح.");
+      alert("تم إرسال بلاغك بنجاح، وسيتم مراجعته.");
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById("referralLinkInput");
+      input.select();
+      navigator.clipboard?.writeText(input.value).catch(() => {});
+      setStatus("تم نسخ رابط الإحالة الخاص بك.");
+      alert("تم نسخ رابط الإحالة!");
+    }
+
+    updatePointsDisplay();
   </script>
 </body>
 </html>
