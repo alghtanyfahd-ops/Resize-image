@@ -1018,15 +1018,28 @@
       }
 
       const pdfBlob = buildPdfBlobFromPages(pages);
-      const url = URL.createObjectURL(pdfBlob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "images.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      setStatus("تم الدفع وإنشاء وتنزيل ملف PDF بنجاح.");
+      const blobUrl = URL.createObjectURL(pdfBlob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = "images.pdf";
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === "string") {
+            window.open(reader.result, "_blank");
+          }
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        };
+        reader.readAsDataURL(pdfBlob);
+      }, 800);
+
+      setStatus("تم الدفع وإنشاء ملف PDF بنجاح؛ تحقق من التنزيلات أو نافذة المعاينة.");
     }
 
     function payAndCreatePdf() {
