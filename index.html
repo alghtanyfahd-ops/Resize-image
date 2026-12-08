@@ -863,7 +863,9 @@
         const link = document.createElement("a");
         link.download = `resized-image.${ext}`;
         link.href = canvas.toDataURL(mime, q);
+        document.body.appendChild(link);
         link.click();
+        link.remove();
         setStatus(`تم الدفع وتنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
       });
     }
@@ -984,6 +986,49 @@
       return new Blob(chunks, { type: "application/pdf" });
     }
 
+    async function generateAndDownloadPdf(files) {
+      setStatus("جاري تجهيز ملف PDF من الصور المحددة...");
+      const pages = [];
+      const pdfCanvas = document.createElement("canvas");
+      const pdfCtx = pdfCanvas.getContext("2d");
+
+      for (const file of files) {
+        const src = await readFileAsDataUrl(file);
+        const img = await loadHtmlImage(src);
+        const maxSide = 1600;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const ratio = Math.min(maxSide / w, maxSide / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        pdfCanvas.width = w;
+        pdfCanvas.height = h;
+        pdfCtx.clearRect(0, 0, w, h);
+        pdfCtx.fillStyle = "#ffffff";
+        pdfCtx.fillRect(0, 0, w, h);
+        pdfCtx.drawImage(img, 0, 0, w, h);
+        const jpegUrl = pdfCanvas.toDataURL("image/jpeg", 0.9);
+        pages.push({
+          width: w,
+          height: h,
+          jpegBytes: dataUrlToUint8Array(jpegUrl),
+        });
+      }
+
+      const pdfBlob = buildPdfBlobFromPages(pages);
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "images.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setStatus("تم إنشاء وتنزيل ملف PDF بنجاح.");
+    }
+
     function payAndCreatePdf() {
       const files = Array.from(document.getElementById("pdfFilesInput").files || []);
       if (!files.length) {
@@ -992,46 +1037,18 @@
         return;
       }
 
+      if (!window.Pi || typeof window.Pi.createPayment !== "function") {
+        setStatus("خارج Pi Browser: جاري إنشاء وتنزيل ملف PDF مباشرة للمعاينة...");
+        generateAndDownloadPdf(files).catch((err) => {
+          console.error(err);
+          setStatus(err?.message || "حدث خطأ أثناء إنشاء PDF.");
+        });
+        return;
+      }
+
       triggerPiPayment("إنشاء وتنزيل ملف PDF", { service: "pdf", count: files.length }, async () => {
         try {
-          setStatus("جاري تجهيز ملف PDF من الصور المحددة...");
-          const pages = [];
-          const pdfCanvas = document.createElement("canvas");
-          const pdfCtx = pdfCanvas.getContext("2d");
-
-          for (const file of files) {
-            const src = await readFileAsDataUrl(file);
-            const img = await loadHtmlImage(src);
-            const maxSide = 1600;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxSide || h > maxSide) {
-              const ratio = Math.min(maxSide / w, maxSide / h);
-              w = Math.max(1, Math.round(w * ratio));
-              h = Math.max(1, Math.round(h * ratio));
-            }
-            pdfCanvas.width = w;
-            pdfCanvas.height = h;
-            pdfCtx.clearRect(0, 0, w, h);
-            pdfCtx.fillStyle = "#ffffff";
-            pdfCtx.fillRect(0, 0, w, h);
-            pdfCtx.drawImage(img, 0, 0, w, h);
-            const jpegUrl = pdfCanvas.toDataURL("image/jpeg", 0.9);
-            pages.push({
-              width: w,
-              height: h,
-              jpegBytes: dataUrlToUint8Array(jpegUrl),
-            });
-          }
-
-          const pdfBlob = buildPdfBlobFromPages(pages);
-          const url = URL.createObjectURL(pdfBlob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "images.pdf";
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          setStatus("تم الدفع وإنشاء وتنزيل ملف PDF بنجاح.");
+          await generateAndDownloadPdf(files);
         } catch (err) {
           console.error(err);
           setStatus(err?.message || "حدث خطأ أثناء إنشاء PDF.");
@@ -1050,7 +1067,9 @@
         const link = document.createElement("a");
         link.download = "app-icon-1024x1024.png";
         link.href = iconCanvas.toDataURL("image/png");
+        document.body.appendChild(link);
         link.click();
+        link.remove();
         setStatus("تم الدفع وتنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
       });
     }
