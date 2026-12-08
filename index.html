@@ -135,7 +135,6 @@
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      cursor: pointer;
     }
 
     .pi-user-pill {
@@ -393,7 +392,7 @@
 
     .tools-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 18px;
     }
 
@@ -405,13 +404,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .tool-card h3 {
-      font-size: 1.05rem;
+    .service-name-header {
+      font-size: 1.08rem;
+      font-weight: 800;
       color: #fff;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .tool-desc {
@@ -474,27 +474,27 @@
       width: 100%;
       background: linear-gradient(135deg, var(--primary-purple), var(--primary-indigo));
       color: #fff;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: var(--radius-md);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
-    .btn-pi-pay-service {
+    .btn-unified-service-pay {
       width: 100%;
       background: linear-gradient(135deg, #16a34a, #15803d);
       color: #ffffff;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: var(--radius-md);
       font-size: 0.92rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
-      border: 1px solid rgba(134, 239, 172, 0.45);
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+      border: 1px solid rgba(134, 239, 172, 0.5);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
     }
 
-    .btn-pi-pay-service:hover {
+    .btn-unified-service-pay:hover {
       opacity: 0.95;
     }
 
@@ -644,7 +644,7 @@
   <main class="container hidden" id="appPage">
 
     <div id="globalStatusBox" class="status-box">
-      مرحباً بك في Resize Image Pro على شبكة Pi Mainnet. اختر الأداة أو الخدمة المطلوبة.
+      مرحباً بك في Resize Image Pro على شبكة Pi Mainnet. اختر الخدمة واضغط زر الدفع (0.000002 π) لفتح الدفع على المحفظة.
     </div>
 
     <section class="loyalty-grid">
@@ -707,142 +707,131 @@
       </div>
     </section>
 
-    <section class="tools-grid">
-      <div class="tool-card">
-        <div>
-          <h3>1. اختيار الصورة ومعاينتها</h3>
-          <p class="tool-desc">ارفع أي صورة من جهازك لمعرفة أبعادها وحجمها الأصلي فوراً.</p>
-          <div class="form-field">
-            <label for="imageInput">اختر ملف الصورة</label>
-            <input type="file" id="imageInput" accept="image/*" />
-          </div>
-          <div id="previewArea">
-            <img id="preview" alt="معاينة الصورة" />
-          </div>
-        </div>
-        <div class="subtitle">
-          الحجم الأصلي: <strong id="originalSize">0 KB</strong>
-        </div>
-      </div>
-
-      <div class="tool-card">
-        <div>
-          <h3>2. تغيير أبعاد الصورة (Resize)</h3>
-          <p class="tool-desc">حدد العرض والارتفاع بالبكسل مع الحفاظ على تناسق الصورة.</p>
-          <div class="row-2">
-            <div class="form-field">
-              <label for="width">العرض (Width)</label>
-              <input type="number" id="width" min="1" placeholder="1024" />
-            </div>
-            <div class="form-field">
-              <label for="height">الارتفاع (Height)</label>
-              <input type="number" id="height" min="1" placeholder="1024" />
-            </div>
-          </div>
-
-          <label class="checkbox-inline">
-            <input type="checkbox" id="lockRatio" checked />
-            <span>الحفاظ على نسبة العرض إلى الارتفاع</span>
-          </label>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          <button type="button" id="resizeBtn" class="btn-action" onclick="processImageResize()">
-            تطبيق تغيير الحجم
-          </button>
-          <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة تغيير أبعاد الصورة بدقة عالية')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-resize">دفع 0.000002 π مقابل الخدمة</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="tool-card">
-        <div>
-          <h3>3. ضغط الصورة وتحويل الصيغة</h3>
-          <p class="tool-desc">حوّل الصورة إلى JPG أو PNG أو WEBP وتحكم في الجودة والحجم.</p>
-          <canvas id="canvas" style="display:none;"></canvas>
-
-          <div class="form-field">
-            <label for="imageFormat">صيغة الصورة</label>
-            <select id="imageFormat" onchange="processImageResize()">
-              <option value="image/jpeg">JPG</option>
-              <option value="image/png">PNG</option>
-              <option value="image/webp">WEBP</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="quality">جودة الضغط: <strong id="qualityValue">90%</strong></label>
-            <input type="range" id="quality" min="10" max="100" value="90" oninput="updateQualityLabel()" />
-          </div>
-
-          <div class="subtitle" style="margin-bottom: 8px;">
-            الحجم بعد التعديل: <strong id="newSize">0 KB</strong>
-          </div>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          <button type="button" id="downloadBtn" class="btn-action" onclick="downloadProcessedImage()" disabled>
-            تنزيل الصورة المعدّلة
-          </button>
-          <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة ضغط وتحويل صيغة الصورة')">
-            <span class="pi-math-green-badge" aria-label="Pi">π</span>
-            <span id="payLabel-compress">دفع 0.000002 π مقابل الخدمة</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
     <div class="card">
-      <h2>🛠️ الخدمات الرقمية للصور والملفات (0.000002 π لكل خدمة)</h2>
+      <h2>🛠️ الخدمات الرقمية للصور والملفات (زر واحد لكل خدمة بدفع 0.000002 π)</h2>
       <p class="tool-desc" style="margin-bottom: 14px;">
-        اختر الخدمة الرقمية التي تحتاجها، نفّذها مباشرة في المتصفح، وادفع رسوم الخدمة الرمزية عبر شبكة Pi Mainnet.
+        فوق كل زر دفع اسم الخدمة فقط؛ اضغط زر الدفع (0.000002 π) لفتح الدفع على محفظة Pi Mainnet وتفعيل الخدمة.
       </p>
 
       <div class="tools-grid">
+
         <div class="tool-card">
           <div>
-            <h3>📄 تحويل الصور إلى ملف PDF</h3>
+            <div class="service-name-header">اختيار الصورة ومعاينتها</div>
+            <p class="tool-desc">ارفع أي صورة من جهازك لمعرفة أبعادها وحجمها الأصلي فوراً.</p>
+            <div class="form-field">
+              <label for="imageInput">اختر ملف الصورة</label>
+              <input type="file" id="imageInput" accept="image/*" />
+            </div>
+            <div id="previewArea">
+              <img id="preview" alt="معاينة الصورة" />
+            </div>
+            <div class="subtitle" style="margin-top: 6px;">
+              الحجم الأصلي: <strong id="originalSize">0 KB</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('اختيار الصورة ومعاينتها', 'preview')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-preview">دفع 0.000002 π</span>
+          </button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <div class="service-name-header">تغيير أبعاد الصورة</div>
+            <p class="tool-desc">حدد العرض والارتفاع بالبكسل مع الحفاظ على تناسق الصورة.</p>
+            <div class="row-2">
+              <div class="form-field">
+                <label for="width">العرض (Width)</label>
+                <input type="number" id="width" min="1" placeholder="1024" />
+              </div>
+              <div class="form-field">
+                <label for="height">الارتفاع (Height)</label>
+                <input type="number" id="height" min="1" placeholder="1024" />
+              </div>
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="lockRatio" checked />
+              <span>الحفاظ على نسبة العرض إلى الارتفاع</span>
+            </label>
+            <button type="button" id="resizeBtn" class="btn-action" style="margin-top: 6px;" onclick="processImageResize()">
+              تطبيق الأبعاد على المعاينة
+            </button>
+          </div>
+
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تغيير أبعاد الصورة', 'resize')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-resize">دفع 0.000002 π</span>
+          </button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <div class="service-name-header">ضغط الصورة وتحويل الصيغة</div>
+            <p class="tool-desc">حوّل الصورة إلى JPG أو PNG أو WEBP وتحكم في الجودة والحجم.</p>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <div class="form-field">
+              <label for="imageFormat">صيغة الصورة</label>
+              <select id="imageFormat" onchange="processImageResize()">
+                <option value="image/jpeg">JPG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WEBP</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="quality">جودة الضغط: <strong id="qualityValue">90%</strong></label>
+              <input type="range" id="quality" min="10" max="100" value="90" oninput="updateQualityLabel()" />
+            </div>
+            <div class="subtitle" style="margin-bottom: 8px;">
+              الحجم بعد التعديل: <strong id="newSize">0 KB</strong>
+            </div>
+            <button type="button" id="downloadBtn" class="btn-action" onclick="downloadProcessedImage()" disabled>
+              تنزيل الصورة المعدّلة
+            </button>
+          </div>
+
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('ضغط الصورة وتحويل الصيغة', 'compress')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-compress">دفع 0.000002 π</span>
+          </button>
+        </div>
+
+        <div class="tool-card">
+          <div>
+            <div class="service-name-header">تحويل الصور إلى ملف PDF</div>
             <p class="tool-desc">اجمع صورة أو عدة صور في مستند PDF واحد جاهز للطباعة والمشاركة.</p>
             <div class="form-field">
               <label for="pdfImages">اختر الصور</label>
               <input type="file" id="pdfImages" accept="image/*" multiple />
             </div>
-            <div id="pdfPreview" class="subtitle"></div>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div id="pdfPreview" class="subtitle" style="margin-bottom: 8px;"></div>
             <button type="button" id="pdfBtn" class="btn-action" onclick="convertImagesToPdf()">
               إنشاء وتنزيل ملف PDF
             </button>
-            <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة دمج وتحويل الصور إلى PDF')">
-              <span class="pi-math-green-badge" aria-label="Pi">π</span>
-              <span id="payLabel-pdf">دفع 0.000002 π مقابل الخدمة</span>
-            </button>
           </div>
+
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تحويل الصور إلى ملف PDF', 'pdf')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-pdf">دفع 0.000002 π</span>
+          </button>
         </div>
 
         <div class="tool-card">
           <div>
-            <h3>🟦 تجهيز أيقونة تطبيق مربعة 1024×1024</h3>
+            <div class="service-name-header">تجهيز أيقونة تطبيق مربعة 1024×1024</div>
             <p class="tool-desc">ضبط الصورة المرفوعة تلقائياً إلى مقاس 1024×1024 PNG المناسب لبوابة مطوري Pi.</p>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button type="button" class="btn-action" onclick="makeSquare1024Icon()">
-              تجهيز وتنزيل مقاس 1024×1024
-            </button>
-            <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة تجهيز أيقونة مربعة 1024×1024')">
-              <span class="pi-math-green-badge" aria-label="Pi">π</span>
-              <span id="payLabel-square">دفع 0.000002 π مقابل الخدمة</span>
-            </button>
-          </div>
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تجهيز أيقونة تطبيق مربعة 1024×1024', 'square')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-square">دفع 0.000002 π</span>
+          </button>
         </div>
 
         <div class="tool-card">
           <div>
-            <h3>🎨 تحسين ألوان الصورة وفلاتر سريعة</h3>
+            <div class="service-name-header">تحسين ألوان الصورة وفلاتر سريعة</div>
             <p class="tool-desc">تطبيق فلتر أبيض وأسود كلاسيكي أو زيادة حدة وتباين الصورة المرفوعة.</p>
             <div class="form-field">
               <label for="filterPreset">اختر الفلتر</label>
@@ -854,20 +843,15 @@
             </div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button type="button" class="btn-action" onclick="applyImageFilterAndDownload()">
-              تطبيق الفلتر وتنزيل الصورة
-            </button>
-            <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة تحسين ألوان وفلاتر الصور')">
-              <span class="pi-math-green-badge" aria-label="Pi">π</span>
-              <span id="payLabel-filter">دفع 0.000002 π مقابل الخدمة</span>
-            </button>
-          </div>
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('تحسين ألوان الصورة وفلاتر سريعة', 'filter')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-filter">دفع 0.000002 π</span>
+          </button>
         </div>
 
         <div class="tool-card">
           <div>
-            <h3>🛡️ إضافة علامة مائية لحماية الصور</h3>
+            <div class="service-name-header">إضافة علامة مائية لحماية الصور</div>
             <p class="tool-desc">اكتب اسمك أو رابط متجرك لطباعته كعلامة مائية أسفل الصورة قبل النشر.</p>
             <div class="form-field">
               <label for="watermarkText">نص العلامة المائية</label>
@@ -875,16 +859,12 @@
             </div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button type="button" class="btn-action" onclick="applyWatermarkAndDownload()">
-              إضافة العلامة المائية والتنزيل
-            </button>
-            <button type="button" class="btn-pi-pay-service" onclick="payForDigitalService('خدمة إضافة علامة مائية لحماية الصور')">
-              <span class="pi-math-green-badge" aria-label="Pi">π</span>
-              <span id="payLabel-watermark">دفع 0.000002 π مقابل الخدمة</span>
-            </button>
-          </div>
+          <button type="button" class="btn-unified-service-pay" onclick="payAndActivateService('إضافة علامة مائية لحماية الصور', 'watermark')">
+            <span class="pi-math-green-badge" aria-label="Pi">π</span>
+            <span id="payLabel-watermark">دفع 0.000002 π</span>
+          </button>
         </div>
+
       </div>
     </div>
 
@@ -1004,7 +984,7 @@
           piInitialized = true;
           setGlobalStatus("تم تهيئة Pi SDK على شبكة Mainnet بنجاح. اضغط تسجيل الدخول بواسطة Pi.", "success");
         } else {
-          setGlobalStatus("تنبيه: افتح التطبيق داخل Pi Browser لتفعيل الدخول والدفع بعملة Pi الحقيقية.", "normal");
+          setGlobalStatus("تنبيه: لفتح نافذة الدفع على المحفظة، افتح الرابط داخل تطبيق Pi Browser.", "normal");
         }
       } catch (err) {
         setGlobalStatus("خطأ أثناء تهيئة Pi SDK: " + (err && err.message ? err.message : err), "error");
@@ -1022,7 +1002,7 @@
       try {
         const Pi = getPi();
         if (!Pi || typeof Pi.authenticate !== "function") {
-          setGlobalStatus("لا يمكن تسجيل الدخول خارج Pi Browser. يرجى فتح الرابط داخل Pi Browser.", "error");
+          setGlobalStatus("لا يمكن الاتصال بمحفظة Pi خارج تطبيق Pi Browser. يرجى فتح الرابط من داخل Pi Browser.", "error");
           return false;
         }
 
@@ -1223,21 +1203,48 @@
 
       const priceText = discount > 0
         ? "دفع " + currentPrice + " π (خصم 50%)"
-        : "دفع 0.000002 π مقابل الخدمة";
+        : "دفع 0.000002 π";
 
-      ["payLabel-resize", "payLabel-compress", "payLabel-pdf", "payLabel-square", "payLabel-filter", "payLabel-watermark"]
+      ["payLabel-preview", "payLabel-resize", "payLabel-compress", "payLabel-pdf", "payLabel-square", "payLabel-filter", "payLabel-watermark"]
         .forEach(function (id) {
           const el = document.getElementById(id);
           if (el) el.textContent = priceText;
         });
     }
 
-    async function payForDigitalService(serviceName) {
+    function triggerServiceActionAfterPayment(serviceKey) {
+      if (serviceKey === "preview") {
+        document.getElementById("imageInput").click();
+      } else if (serviceKey === "resize") {
+        processImageResize();
+      } else if (serviceKey === "compress") {
+        downloadProcessedImage();
+      } else if (serviceKey === "pdf") {
+        convertImagesToPdf();
+      } else if (serviceKey === "square") {
+        makeSquare1024Icon();
+      } else if (serviceKey === "filter") {
+        applyImageFilterAndDownload();
+      } else if (serviceKey === "watermark") {
+        applyWatermarkAndDownload();
+      }
+    }
+
+    async function payAndActivateService(serviceName, serviceKey) {
       try {
         const Pi = getPi();
         if (!Pi || typeof Pi.createPayment !== "function") {
-          setGlobalStatus("لا يمكن إتمام الدفع بعملة Pi الحقيقية خارج تطبيق Pi Browser.", "error");
+          setGlobalStatus(
+            "⚠️ لا يمكن فتح نافذة الدفع على المحفظة خارج Pi Browser.\n" +
+            "افتح التطبيق من داخل Pi Browser واضغط زر الدفع للخدمة: " + serviceName,
+            "error"
+          );
           return;
+        }
+
+        if (!piInitialized && typeof Pi.init === "function") {
+          Pi.init({ version: APP_CONFIG.piVersion, sandbox: APP_CONFIG.piSandbox });
+          piInitialized = true;
         }
 
         if (!piUser) {
@@ -1249,7 +1256,7 @@
         const discountPct = getDiscountRate();
         const orderId = "SRV-" + Date.now();
 
-        setGlobalStatus("جاري فتح نافذة الدفع على Pi Mainnet لـ (" + serviceName + ") بقيمة " + amountPi.toFixed(6) + " π...", "normal");
+        setGlobalStatus("جاري فتح محفظة Pi Mainnet لدفع " + amountPi.toFixed(6) + " π لخدمة: " + serviceName + "...", "normal");
 
         Pi.createPayment(
           {
@@ -1258,6 +1265,7 @@
             metadata: {
               orderId: orderId,
               serviceName: serviceName,
+              serviceKey: serviceKey,
               discountPercent: discountPct,
               network: APP_CONFIG.piNetwork
             }
@@ -1265,7 +1273,7 @@
           {
             onReadyForServerApproval: async function (paymentId) {
               try {
-                setGlobalStatus("تم إنشاء عملية الدفع (" + paymentId + "). بانتظار موافقة الخادم...", "normal");
+                setGlobalStatus("تم إرسال طلب الدفع (" + paymentId + ") إلى المحفظة. جاري موافقة الخادم...", "normal");
                 const res = await fetch(APP_CONFIG.backendUrl + "/api/pi/approve", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1281,7 +1289,7 @@
             },
             onReadyForServerCompletion: async function (paymentId, txid) {
               try {
-                setGlobalStatus("تم تأكيد المعاملة على البلوكشين (" + txid + "). جاري إكمال العملية...", "normal");
+                setGlobalStatus("تم تأكيد الدفع في المحفظة (" + txid + "). جاري إكمال العملية وتفعيل الخدمة...", "normal");
                 const res = await fetch(APP_CONFIG.backendUrl + "/api/pi/complete", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1298,8 +1306,10 @@
                 saveLoyalty();
                 updateLoyaltyDisplay();
 
+                triggerServiceActionAfterPayment(serviceKey);
+
                 setGlobalStatus(
-                  "✅ تم الدفع بنجاح مقابل (" + serviceName + ") على Pi Mainnet! (+5 نقاط ولاء)\n" +
+                  "✅ تم الدفع وتفعيل خدمة (" + serviceName + ") على Pi Mainnet! (+5 نقاط ولاء)\n" +
                   "رقم المعاملة (TXID): " + txid,
                   "success"
                 );
@@ -1308,15 +1318,15 @@
               }
             },
             onCancel: function () {
-              setGlobalStatus("تم إلغاء عملية الدفع بواسطة المستخدم.", "error");
+              setGlobalStatus("تم إلغاء عملية الدفع من المحفظة.", "error");
             },
             onError: function (error) {
-              setGlobalStatus("حدث خطأ أثناء الدفع على Mainnet: " + (error && error.message ? error.message : error), "error");
+              setGlobalStatus("حدث خطأ أثناء فتح أو إتمام الدفع على المحفظة: " + (error && error.message ? error.message : error), "error");
             }
           }
         );
       } catch (err) {
-        setGlobalStatus("خطأ غير متوقع أثناء بدء الدفع: " + (err && err.message ? err.message : err), "error");
+        setGlobalStatus("خطأ غير متوقع أثناء الدفع: " + (err && err.message ? err.message : err), "error");
       }
     }
 
@@ -1371,7 +1381,7 @@
 
     function processImageResize() {
       if (!loadedImage) {
-        setGlobalStatus("يرجى اختيار صورة أولاً من القسم رقم 1.", "error");
+        setGlobalStatus("يرجى اختيار صورة أولاً لتطبيق أبعادها.", "error");
         return;
       }
 
