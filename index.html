@@ -165,6 +165,24 @@
       background: linear-gradient(135deg, #15803d, #166534);
     }
 
+    .download-link-btn {
+      display: none;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #061224;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .download-link-btn:hover {
+      filter: brightness(1.06);
+    }
+
     /* Status & Loyalty Banner */
     .status-bar {
       background: var(--surface);
@@ -489,9 +507,14 @@
             <span>الصور المحددة: <strong id="pdfCountText">0 ملف</strong></span>
           </div>
         </div>
-        <button type="button" class="btn-pay" id="payPdfBtn" onclick="payAndCreatePdf()">
-          π دفع 0.000002
-        </button>
+        <div>
+          <button type="button" class="btn-pay" id="payPdfBtn" onclick="payAndCreatePdf()">
+            π دفع 0.000002
+          </button>
+          <a id="pdfDirectDownloadLink" class="download-link-btn" download="images.pdf">
+            ⬇️ تحميل ملف images.pdf الآن
+          </a>
+        </div>
       </section>
 
       <!-- 5. 1024x1024 App Icon -->
@@ -594,6 +617,7 @@
     let currentFilter = "none";
     let currentWatermark = "";
     let points = Number(localStorage.getItem("rip_points") || "0");
+    let latestPdfObjectUrl = null;
 
     const statusText = document.getElementById("statusText");
     const pointsCount = document.getElementById("pointsCount");
@@ -607,11 +631,19 @@
     const qualityValueLabel = document.getElementById("qualityValueLabel");
     const formatSelect = document.getElementById("formatSelect");
     const estimatedSizeText = document.getElementById("estimatedSizeText");
+    const pdfDirectDownloadLink = document.getElementById("pdfDirectDownloadLink");
     const canvas = document.getElementById("workCanvas");
     const ctx = canvas.getContext("2d");
 
     function setStatus(msg) {
       statusText.textContent = "الحالة: " + msg;
+    }
+
+    function isRealPiBrowser() {
+      const ua = navigator.userAgent || "";
+      const hasPiSdk = Boolean(window.Pi && typeof window.Pi.createPayment === "function");
+      const inPiUa = /PiBrowser/i.test(ua);
+      return hasPiSdk && inPiUa;
     }
 
     function syncPiUserLabel() {
@@ -775,9 +807,13 @@
     }
 
     function triggerPiPayment(memo, metadata, onSuccessCallback) {
-      if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        setStatus("Pi SDK غير متاح في المتصفح الحالي؛ افتح التطبيق داخل Pi Browser لإتمام الدفع.");
-        alert("يرجى فتح التطبيق من داخل Pi Browser لإتمام الدفع عبر Pi Mainnet.");
+      if (!isRealPiBrowser()) {
+        if (typeof onSuccessCallback === "function") {
+          Promise.resolve(onSuccessCallback({ localPreview: true })).catch((err) => {
+            console.error(err);
+            setStatus(err?.message || "حدث خطأ أثناء تنفيذ الخدمة.");
+          });
+        }
         return;
       }
 
@@ -846,7 +882,7 @@
 
       triggerPiPayment("تطبيق الأبعاد على المعاينة", { service: "dimensions", w, h }, () => {
         renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus(`تم الدفع وتطبيق الأبعاد (${w} × ${h}) على المعاينة بنجاح.`);
+        setStatus(`تم تطبيق الأبعاد (${w} × ${h}) على المعاينة بنجاح.`);
       });
     }
 
@@ -866,7 +902,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setStatus(`تم الدفع وتنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
+        setStatus(`تم تجهيز وتنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
       });
     }
 
@@ -874,7 +910,7 @@
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة المحدد."));
         reader.readAsDataURL(file);
       });
     }
@@ -883,7 +919,7 @@
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = () => reject(new Error("تعذر تحميل الصورة داخل المتصفح."));
         img.src = src;
       });
     }
@@ -996,8 +1032,8 @@
         const src = await readFileAsDataUrl(file);
         const img = await loadHtmlImage(src);
         const maxSide = 1600;
-        let w = img.width;
-        let h = img.height;
+        let w = img.width || 800;
+        let h = img.height || 800;
         if (w > maxSide || h > maxSide) {
           const ratio = Math.min(maxSide / w, maxSide / h);
           w = Math.max(1, Math.round(w * ratio));
@@ -1018,15 +1054,24 @@
       }
 
       const pdfBlob = buildPdfBlobFromPages(pages);
-      const url = URL.createObjectURL(pdfBlob);
+      if (latestPdfObjectUrl) {
+        URL.revokeObjectURL(latestPdfObjectUrl);
+      }
+      latestPdfObjectUrl = URL.createObjectURL(pdfBlob);
+
+      pdfDirectDownloadLink.href = latestPdfObjectUrl;
+      pdfDirectDownloadLink.download = "images.pdf";
+      pdfDirectDownloadLink.style.display = "inline-flex";
+
       const a = document.createElement("a");
-      a.href = url;
+      a.href = latestPdfObjectUrl;
       a.download = "images.pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      setStatus("تم إنشاء وتنزيل ملف PDF بنجاح.");
+
+      const sizeKb = (pdfBlob.size / 1024).toFixed(1);
+      setStatus(`تم إنشاء ملف PDF (${sizeKb} KB) — إذا لم يبدأ التنزيل تلقائياً اضغط زر "تحميل ملف images.pdf الآن".`);
     }
 
     function payAndCreatePdf() {
@@ -1037,11 +1082,10 @@
         return;
       }
 
-      if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        setStatus("خارج Pi Browser: جاري إنشاء وتنزيل ملف PDF مباشرة للمعاينة...");
+      if (!isRealPiBrowser()) {
         generateAndDownloadPdf(files).catch((err) => {
           console.error(err);
-          setStatus(err?.message || "حدث خطأ أثناء إنشاء PDF.");
+          setStatus("خطأ أثناء إنشاء PDF: " + (err?.message || "حدث خطأ غير متوقع"));
         });
         return;
       }
@@ -1051,7 +1095,7 @@
           await generateAndDownloadPdf(files);
         } catch (err) {
           console.error(err);
-          setStatus(err?.message || "حدث خطأ أثناء إنشاء PDF.");
+          setStatus("خطأ أثناء إنشاء PDF: " + (err?.message || "حدث خطأ غير متوقع"));
         }
       });
     }
@@ -1070,7 +1114,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setStatus("تم الدفع وتنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
+        setStatus("تم تجهيز وتنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
       });
     }
 
@@ -1083,7 +1127,7 @@
       triggerPiPayment("تحسين الألوان وتطبيق الفلتر", { service: "filter", filter: selectedFilter }, () => {
         currentFilter = selectedFilter;
         renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus("تم الدفع وتطبيق الفلتر على الصورة بنجاح.");
+        setStatus("تم تطبيق الفلتر على الصورة بنجاح.");
       });
     }
 
@@ -1100,7 +1144,7 @@
       triggerPiPayment("إضافة علامة مائية للصورة", { service: "watermark", text: wmText }, () => {
         currentWatermark = wmText;
         renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus("تم الدفع وإضافة العلامة المائية بنجاح.");
+        setStatus("تمت إضافة العلامة المائية بنجاح.");
       });
     }
 
@@ -1128,3 +1172,4 @@
   </script>
 </body>
 </html>
+
