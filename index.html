@@ -597,6 +597,7 @@
 
     const statusText = document.getElementById("statusText");
     const pointsCount = document.getElementById("pointsCount");
+    const piUserLabel = document.getElementById("piUserLabel");
     const mainPreviewImg = document.getElementById("mainPreviewImg");
     const mainPreviewPlaceholder = document.getElementById("mainPreviewPlaceholder");
     const widthInput = document.getElementById("widthInput");
@@ -613,9 +614,17 @@
       statusText.textContent = "الحالة: " + msg;
     }
 
+    function syncPiUserLabel() {
+      const savedUser = (window.getPiUser && window.getPiUser()?.username) || localStorage.getItem("piUser");
+      if (savedUser) {
+        piUserLabel.textContent = "@" + savedUser;
+      }
+    }
+
     function updatePointsDisplay() {
       pointsCount.textContent = points;
       localStorage.setItem("rip_points", String(points));
+      syncPiUserLabel();
       const refInput = document.getElementById("referralLinkInput");
       if (refInput) {
         const user = (window.getPiUser && window.getPiUser()?.username) || localStorage.getItem("piUser") || "guest";
@@ -639,9 +648,12 @@
         setStatus("جاري تسجيل الدخول عبر Pi Mainnet...");
         if (typeof window.authenticatePiMainnet === "function") {
           const user = await window.authenticatePiMainnet();
-          document.getElementById("piUserLabel").textContent = "@" + user.username;
+          if (user && user.username) {
+            localStorage.setItem("piUser", user.username);
+            piUserLabel.textContent = "@" + user.username;
+          }
           updatePointsDisplay();
-          setStatus("تم تسجيل الدخول بنجاح بحساب @" + user.username);
+          setStatus("تم تسجيل الدخول بنجاح بحساب @" + (user?.username || ""));
         } else {
           setStatus("تعذر العثور على دالة مصادقة Pi؛ تأكد من تحميل pi.js.");
         }
@@ -769,6 +781,17 @@
         return;
       }
 
+      let callbackExecuted = false;
+      const runUnlockService = async (paymentId, txid) => {
+        if (callbackExecuted) return;
+        callbackExecuted = true;
+        points += 10;
+        updatePointsDisplay();
+        if (typeof onSuccessCallback === "function") {
+          await onSuccessCallback({ paymentId, txid });
+        }
+      };
+
       setStatus(`جاري فتح نافذة الدفع (${PAYMENT_AMOUNT} π) لخدمة: ${memo}...`);
 
       window.Pi.createPayment(
@@ -779,32 +802,38 @@
         },
         {
           onReadyForServerApproval: async (paymentId) => {
-            setStatus("جاري موافقة الخادم على الدفع...");
-            await fetch("/api/pi/approve", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ paymentId }),
-            });
+            setStatus("جاري تأكيد الموافقة على الدفع...");
+            try {
+              await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId }),
+              });
+            } catch (err) {
+              console.warn("Approve endpoint skipped in static hosting mode:", err);
+            }
           },
           onReadyForServerCompletion: async (paymentId, txid) => {
-            setStatus("جاري إكمال الدفع وتسليم الخدمة...");
-            await fetch("/api/pi/complete", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ paymentId, txid }),
-            });
-            points += 10;
-            updatePointsDisplay();
-            if (typeof onSuccessCallback === "function") {
-              onSuccessCallback();
+            setStatus("جاري إكمال الدفع وفتح الخدمة...");
+            try {
+              await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid }),
+              });
+            } catch (err) {
+              console.warn("Complete endpoint skipped in static hosting mode:", err);
             }
+            await runUnlockService(paymentId, txid);
           },
           onCancel: () => {
             setStatus("تم إلغاء عملية الدفع.");
           },
-          onError: (err) => {
-            console.error(err);
-            setStatus("حدث خطأ أثناء عملية الدفع.");
+          onError: (err, payment) => {
+            console.error("Pi payment error:", err, payment);
+            if (!callbackExecuted) {
+              setStatus("حدث خطأ أثناء عملية الدفع.");
+            }
           },
         }
       );
@@ -839,6 +868,122 @@
       });
     }
 
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadHtmlImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(",")[1] || "";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function buildPdfBlobFromPages(pages) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0];
+
+      function pushStr(str) {
+        const bytes = encoder.encode(str);
+        chunks.push(bytes);
+        offset += bytes.length;
+      }
+
+      function pushBytes(bytes) {
+        chunks.push(bytes);
+        offset += bytes.length;
+      }
+
+      const pageCount = pages.length;
+      const catalogObjNum = 1;
+      const pagesObjNum = 2;
+      const firstPageObjNum = 3;
+
+      const pageObjNums = [];
+      const contentObjNums = [];
+      const imgObjNums = [];
+      let nextObj = firstPageObjNum;
+
+      for (let i = 0; i < pageCount; i++) {
+        pageObjNums.push(nextObj++);
+        contentObjNums.push(nextObj++);
+        imgObjNums.push(nextObj++);
+      }
+
+      pushStr("%PDF-1.4\n");
+
+      offsets[catalogObjNum] = offset;
+      pushStr(`${catalogObjNum} 0 obj\n<< /Type /Catalog /Pages ${pagesObjNum} 0 R >>\nendobj\n`);
+
+      offsets[pagesObjNum] = offset;
+      pushStr(
+        `${pagesObjNum} 0 obj\n<< /Type /Pages /Kids [${pageObjNums
+          .map((n) => `${n} 0 R`)
+          .join(" ")}] /Count ${pageCount} >>\nendobj\n`
+      );
+
+      for (let i = 0; i < pageCount; i++) {
+        const page = pages[i];
+        const ptW = Math.max(72, Math.round(page.width * 0.75));
+        const ptH = Math.max(72, Math.round(page.height * 0.75));
+        const imgName = `Im${i + 1}`;
+        const streamCmd = `q ${ptW} 0 0 ${ptH} 0 0 cm /${imgName} Do Q\n`;
+        const streamBytes = encoder.encode(streamCmd);
+
+        offsets[pageObjNums[i]] = offset;
+        pushStr(
+          `${pageObjNums[i]} 0 obj\n<< /Type /Page /Parent ${pagesObjNum} 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /${imgName} ${imgObjNums[i]} 0 R >> >> /Contents ${contentObjNums[i]} 0 R >>\nendobj\n`
+        );
+
+        offsets[contentObjNums[i]] = offset;
+        pushStr(
+          `${contentObjNums[i]} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`
+        );
+        pushBytes(streamBytes);
+        pushStr(`\nendstream\nendobj\n`);
+
+        offsets[imgObjNums[i]] = offset;
+        pushStr(
+          `${imgObjNums[i]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpegBytes.length} >>\nstream\n`
+        );
+        pushBytes(page.jpegBytes);
+        pushStr(`\nendstream\nendobj\n`);
+      }
+
+      const xrefOffset = offset;
+      const totalObjs = nextObj;
+      pushStr(`xref\n0 ${totalObjs}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let i = 1; i < totalObjs; i++) {
+        pushStr(`${String(offsets[i] || 0).padStart(10, "0")} 00000 n \n`);
+      }
+
+      pushStr(
+        `trailer\n<< /Size ${totalObjs} /Root ${catalogObjNum} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+      );
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
     function payAndCreatePdf() {
       const files = Array.from(document.getElementById("pdfFilesInput").files || []);
       if (!files.length) {
@@ -849,20 +994,47 @@
 
       triggerPiPayment("إنشاء وتنزيل ملف PDF", { service: "pdf", count: files.length }, async () => {
         try {
-          const formData = new FormData();
-          files.forEach((f) => formData.append("images", f));
-          const res = await fetch("/api/images-to-pdf", { method: "POST", body: formData });
-          if (!res.ok) throw new Error("فشل إنشاء ملف PDF من الخادم.");
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
+          setStatus("جاري تجهيز ملف PDF من الصور المحددة...");
+          const pages = [];
+          const pdfCanvas = document.createElement("canvas");
+          const pdfCtx = pdfCanvas.getContext("2d");
+
+          for (const file of files) {
+            const src = await readFileAsDataUrl(file);
+            const img = await loadHtmlImage(src);
+            const maxSide = 1600;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              const ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.max(1, Math.round(w * ratio));
+              h = Math.max(1, Math.round(h * ratio));
+            }
+            pdfCanvas.width = w;
+            pdfCanvas.height = h;
+            pdfCtx.clearRect(0, 0, w, h);
+            pdfCtx.fillStyle = "#ffffff";
+            pdfCtx.fillRect(0, 0, w, h);
+            pdfCtx.drawImage(img, 0, 0, w, h);
+            const jpegUrl = pdfCanvas.toDataURL("image/jpeg", 0.9);
+            pages.push({
+              width: w,
+              height: h,
+              jpegBytes: dataUrlToUint8Array(jpegUrl),
+            });
+          }
+
+          const pdfBlob = buildPdfBlobFromPages(pages);
+          const url = URL.createObjectURL(pdfBlob);
           const a = document.createElement("a");
           a.href = url;
           a.download = "images.pdf";
           a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
           setStatus("تم الدفع وإنشاء وتنزيل ملف PDF بنجاح.");
         } catch (err) {
-          setStatus(err.message || "حدث خطأ أثناء إنشاء PDF.");
+          console.error(err);
+          setStatus(err?.message || "حدث خطأ أثناء إنشاء PDF.");
         }
       });
     }
