@@ -63,7 +63,6 @@
       display: none !important;
     }
 
-    /* الشريط العلوي */
     .topbar {
       border-bottom: 1px solid var(--border);
       background: rgba(11, 15, 25, 0.88);
@@ -183,7 +182,6 @@
       font-size: 0.82rem;
     }
 
-    /* شاشة الدخول */
     .login-page {
       max-width: 540px;
       margin: 42px auto;
@@ -245,9 +243,9 @@
       font-size: 0.88rem;
       color: #86efac;
       min-height: 22px;
+      white-space: pre-line;
     }
 
-    /* المحتوى الرئيسي */
     .container {
       max-width: 1220px;
       margin: 22px auto 0;
@@ -257,7 +255,6 @@
       gap: 20px;
     }
 
-    /* قسم الولاء والإحالة */
     .loyalty-grid {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
@@ -394,7 +391,6 @@
       font-size: 0.84rem;
     }
 
-    /* شبكة الأدوات والخدمات الرقمية */
     .tools-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -483,7 +479,6 @@
       font-size: 0.9rem;
     }
 
-    /* زر الدفع مع علامة الباي الخضراء الرياضية */
     .btn-pi-pay-service {
       width: 100%;
       background: linear-gradient(135deg, #16a34a, #15803d);
@@ -542,7 +537,6 @@
       color: #fca5a5;
     }
 
-    /* نافذة الشكاوى */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -597,7 +591,6 @@
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-block">
@@ -626,7 +619,6 @@
     </div>
   </header>
 
-  <!-- صفحة الدخول -->
   <div id="loginPage" class="login-page">
     <div class="login-box">
       <h1>Resize Image Pro</h1>
@@ -649,15 +641,12 @@
     </div>
   </div>
 
-  <!-- صفحة التطبيق والأدوات -->
   <main class="container hidden" id="appPage">
 
-    <!-- صندوق حالة العمليات والدفع -->
     <div id="globalStatusBox" class="status-box">
       مرحباً بك في Resize Image Pro على شبكة Pi Mainnet. اختر الأداة أو الخدمة المطلوبة.
     </div>
 
-    <!-- قسم نظام النقاط 30 يوماً ونظام الإحالة -->
     <section class="loyalty-grid">
       <div class="card">
         <h2>
@@ -718,9 +707,7 @@
       </div>
     </section>
 
-    <!-- القسم الأساسي لتعديل وتنزيل الصور -->
     <section class="tools-grid">
-      <!-- 1. اختيار الصورة والمعاينة -->
       <div class="tool-card">
         <div>
           <h3>1. اختيار الصورة ومعاينتها</h3>
@@ -738,7 +725,6 @@
         </div>
       </div>
 
-      <!-- 2. تغيير الأبعاد -->
       <div class="tool-card">
         <div>
           <h3>2. تغيير أبعاد الصورة (Resize)</h3>
@@ -771,7 +757,6 @@
         </div>
       </div>
 
-      <!-- 3. الضغط والتحويل والتنزيل -->
       <div class="tool-card">
         <div>
           <h3>3. ضغط الصورة وتحويل الصيغة</h3>
@@ -809,7 +794,6 @@
       </div>
     </section>
 
-    <!-- قسم الخدمات الرقمية الإضافية للصور والملفات -->
     <div class="card">
       <h2>🛠️ الخدمات الرقمية للصور والملفات (0.000002 π لكل خدمة)</h2>
       <p class="tool-desc" style="margin-bottom: 14px;">
@@ -817,7 +801,6 @@
       </p>
 
       <div class="tools-grid">
-        <!-- خدمة 4: تحويل الصور إلى PDF -->
         <div class="tool-card">
           <div>
             <h3>📄 تحويل الصور إلى ملف PDF</h3>
@@ -840,7 +823,6 @@
           </div>
         </div>
 
-        <!-- خدمة 5: تجهيز صورة مربعة 1024×1024 -->
         <div class="tool-card">
           <div>
             <h3>🟦 تجهيز أيقونة تطبيق مربعة 1024×1024</h3>
@@ -858,7 +840,6 @@
           </div>
         </div>
 
-        <!-- خدمة 6: تطبيق فلاتر احترافية (أبيض وأسود / تحسين الإضاءة) -->
         <div class="tool-card">
           <div>
             <h3>🎨 تحسين ألوان الصورة وفلاتر سريعة</h3>
@@ -884,7 +865,6 @@
           </div>
         </div>
 
-        <!-- خدمة 7: إضافة علامة مائية نصية لحماية الصور -->
         <div class="tool-card">
           <div>
             <h3>🛡️ إضافة علامة مائية لحماية الصور</h3>
@@ -910,7 +890,6 @@
 
   </main>
 
-  <!-- نافذة خدمة الشكاوى -->
   <div id="complaintModal" class="modal-backdrop" onclick="if(event.target.id==='complaintModal') closeComplaintModal()">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -971,11 +950,11 @@
     const APP_CONFIG = {
       backendUrl: "",
       piVersion: "2.0",
-      piSandbox: false, // وضع Mainnet الرسمي للباي الحقيقية
+      piSandbox: false,
       piNetwork: "Pi Mainnet",
       baseServicePricePi: 0.000002,
       targetStreakDays: 30,
-      discountAfter30Days: 50, // خصم 50% عند إتمام 30 يوماً
+      discountAfter30Days: 50,
       supportEmail: "alghtanyfahd@hotmail.com"
     };
 
@@ -1089,7 +1068,6 @@
       }
     }
 
-    /* نظام الولاء 30 يوماً (خصم 50%) ونظام الإحالة */
     function todayStr() {
       return new Date().toISOString().split("T")[0];
     }
@@ -1204,8 +1182,7 @@
           navigator.clipboard.writeText(inp.value).catch(() => {});
         }
       } catch (_) {}
-      setGlobalStatus("📋 تم نسخ رابط الإحالة الخاص بك:
-" + inp.value, "success");
+      setGlobalStatus("📋 تم نسخ رابط الإحالة الخاص بك:\n" + inp.value, "success");
     }
 
     function updateLoyaltyDisplay() {
@@ -1255,7 +1232,6 @@
         });
     }
 
-    /* الدفع الحقيقي على Pi Mainnet لكل خدمة */
     async function payForDigitalService(serviceName) {
       try {
         const Pi = getPi();
@@ -1323,8 +1299,7 @@
                 updateLoyaltyDisplay();
 
                 setGlobalStatus(
-                  "✅ تم الدفع بنجاح مقابل (" + serviceName + ") على Pi Mainnet! (+5 نقاط ولاء)
-" +
+                  "✅ تم الدفع بنجاح مقابل (" + serviceName + ") على Pi Mainnet! (+5 نقاط ولاء)\n" +
                   "رقم المعاملة (TXID): " + txid,
                   "success"
                 );
@@ -1345,7 +1320,6 @@
       }
     }
 
-    /* أدوات معالجة الصور في المتصفح */
     const imageInputEl = document.getElementById("imageInput");
     const widthInputEl = document.getElementById("width");
     const heightInputEl = document.getElementById("height");
@@ -1543,7 +1517,6 @@
       setGlobalStatus("✅ تم إنشاء وتنزيل ملف PDF بنجاح.", "success");
     }
 
-    /* خدمة الشكاوى */
     function openComplaintModal() {
       const modal = document.getElementById("complaintModal");
       if (piUser && piUser.username && !document.getElementById("compName").value.trim()) {
@@ -1568,17 +1541,11 @@
 
       const subject = encodeURIComponent("شكوى تطبيق Resize Image Pro - " + type);
       const body = encodeURIComponent(
-        "الاسم / حساب Pi: " + name + "
-" +
-        "البريد الإلكتروني: " + email + "
-" +
-        "رقم المعاملة TXID: " + txid + "
-" +
-        "نوع الشكوى: " + type + "
-
-" +
-        "التفاصيل:
-" + msg
+        "الاسم / حساب Pi: " + name + "\n" +
+        "البريد الإلكتروني: " + email + "\n" +
+        "رقم المعاملة TXID: " + txid + "\n" +
+        "نوع الشكوى: " + type + "\n\n" +
+        "التفاصيل:\n" + msg
       );
       window.location.href = "mailto:" + APP_CONFIG.supportEmail + "?subject=" + subject + "&body=" + body;
     }
