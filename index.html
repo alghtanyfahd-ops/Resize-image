@@ -167,16 +167,26 @@
 
     .btn-post-pay-save {
       width: 100%;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff;
       padding: 12px 16px;
       font-size: 14px;
       margin-top: 10px;
       display: none;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.3);
     }
 
     .btn-post-pay-save:hover {
-      background: linear-gradient(135deg, #0369a1, #075985);
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+    }
+
+    .paid-ready-badge {
+      display: none;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4ade80;
+      text-align: center;
     }
 
     /* Status & Loyalty Banner */
@@ -431,12 +441,12 @@
         </div>
       </section>
 
-      <!-- 2. Dimensions + Direct Pay (Merged) -->
+      <!-- 2. Dimensions + Direct Pay + Direct Download -->
       <section class="card">
         <div>
           <div class="card-header">
             <h2>2. ضبط الأبعاد والدفع المباشر</h2>
-            <p class="desc">حدد العرض والارتفاع المطلوب، وسيتم تطبيق الأبعاد على المعاينة تلقائياً عند الدفع.</p>
+            <p class="desc">حدد العرض والارتفاع المطلوب، وسيتم تطبيق الأبعاد وتفعيل زر التحميل فوراً عند الدفع.</p>
           </div>
           <div class="row-2">
             <div class="field">
@@ -453,12 +463,18 @@
             <span>الحفاظ على نسبة العرض إلى الارتفاع</span>
           </label>
         </div>
-        <button type="button" class="btn-pay" id="payDimensionsBtn" onclick="payAndApplyDimensions()">
-          π دفع 0.000002
-        </button>
+        <div>
+          <button type="button" class="btn-pay" id="payDimensionsBtn" onclick="payAndApplyDimensions()">
+            π دفع 0.000002
+          </button>
+          <div class="paid-ready-badge" id="dimensionsPaidBadge">✅ تم الدفع — الصورة بالأبعاد الجديدة جاهزة للتحميل</div>
+          <button type="button" class="btn-post-pay-save" id="unlockedDimensionsSaveBtn" onclick="downloadDimensionsResult()">
+            ⬇️ تحميل الصورة بالأبعاد الجديدة الآن
+          </button>
+        </div>
       </section>
 
-      <!-- 3. Format, Quality & Direct Download after Payment (Merged) -->
+      <!-- 3. Format, Quality & Direct Download after Payment -->
       <section class="card">
         <div>
           <div class="card-header">
@@ -485,10 +501,14 @@
           <button type="button" class="btn-pay" id="payExportBtn" onclick="payAndDownloadResized()">
             π دفع 0.000002
           </button>
+          <div class="paid-ready-badge" id="exportPaidBadge">✅ تم الدفع — ملف الصورة المعدّلة جاهز للتحميل</div>
+          <button type="button" class="btn-post-pay-save" id="unlockedExportSaveBtn" onclick="downloadResizedResult()">
+            ⬇️ تحميل الصورة المعدّلة الآن
+          </button>
         </div>
       </section>
 
-      <!-- 4. Images to PDF + Direct Download after Payment (Merged) -->
+      <!-- 4. Images to PDF + Direct Download after Payment -->
       <section class="card">
         <div>
           <div class="card-header">
@@ -507,6 +527,7 @@
           <button type="button" class="btn-pay" id="payPdfBtn" onclick="payAndCreatePdf()">
             π دفع 0.000002
           </button>
+          <div class="paid-ready-badge" id="pdfPaidBadge">✅ تم الدفع — ملف images.pdf جاهز للتحميل</div>
           <button type="button" class="btn-post-pay-save" id="unlockedPdfSaveBtn" onclick="saveUnlockedPdfManually()">
             ⬇️ حفظ ملف images.pdf الآن
           </button>
@@ -521,9 +542,15 @@
             <p class="desc">ضبط الصورة المرفوعة تلقائياً إلى مقاس 1024×1024 PNG المناسب لبوابة مطوري Pi.</p>
           </div>
         </div>
-        <button type="button" class="btn-pay" id="payIconBtn" onclick="payAndExportIcon()">
-          π دفع 0.000002
-        </button>
+        <div>
+          <button type="button" class="btn-pay" id="payIconBtn" onclick="payAndExportIcon()">
+            π دفع 0.000002
+          </button>
+          <div class="paid-ready-badge" id="iconPaidBadge">✅ تم الدفع — أيقونة 1024×1024 جاهزة للتحميل</div>
+          <button type="button" class="btn-post-pay-save" id="unlockedIconSaveBtn" onclick="downloadIconResult()">
+            ⬇️ تحميل أيقونة 1024×1024 الآن
+          </button>
+        </div>
       </section>
 
       <!-- 6. Filters & Color Enhancement -->
@@ -543,9 +570,15 @@
             </select>
           </div>
         </div>
-        <button type="button" class="btn-pay" id="payFilterBtn" onclick="payAndApplyFilter()">
-          π دفع 0.000002
-        </button>
+        <div>
+          <button type="button" class="btn-pay" id="payFilterBtn" onclick="payAndApplyFilter()">
+            π دفع 0.000002
+          </button>
+          <div class="paid-ready-badge" id="filterPaidBadge">✅ تم الدفع — الصورة بالفلتر جاهزة للتحميل</div>
+          <button type="button" class="btn-post-pay-save" id="unlockedFilterSaveBtn" onclick="downloadFilteredResult()">
+            ⬇️ تحميل الصورة بالفلتر الآن
+          </button>
+        </div>
       </section>
 
       <!-- 7. Watermark -->
@@ -560,9 +593,15 @@
             <input type="text" id="watermarkInput" placeholder="مثال: @MyBrand" value="Resize Image Pro" />
           </div>
         </div>
-        <button type="button" class="btn-pay" id="payWatermarkBtn" onclick="payAndApplyWatermark()">
-          π دفع 0.000002
-        </button>
+        <div>
+          <button type="button" class="btn-pay" id="payWatermarkBtn" onclick="payAndApplyWatermark()">
+            π دفع 0.000002
+          </button>
+          <div class="paid-ready-badge" id="watermarkPaidBadge">✅ تم الدفع — الصورة بالعلامة المائية جاهزة للتحميل</div>
+          <button type="button" class="btn-post-pay-save" id="unlockedWatermarkSaveBtn" onclick="downloadWatermarkedResult()">
+            ⬇️ تحميل الصورة بالعلامة المائية الآن
+          </button>
+        </div>
       </section>
     </main>
   </div>
@@ -608,6 +647,7 @@
 
   <script>
     const PAYMENT_AMOUNT = 0.000002;
+    const PAID_SERVICES_KEY = "rip_paid_services_v1";
     let loadedImage = null;
     let aspectRatio = 1;
     let currentFilter = "none";
@@ -630,6 +670,112 @@
     const unlockedPdfSaveBtn = document.getElementById("unlockedPdfSaveBtn");
     const canvas = document.getElementById("workCanvas");
     const ctx = canvas.getContext("2d");
+
+    const SERVICE_UI_MAP = {
+      dimensions: {
+        badgeId: "dimensionsPaidBadge",
+        btnId: "unlockedDimensionsSaveBtn"
+      },
+      export: {
+        badgeId: "exportPaidBadge",
+        btnId: "unlockedExportSaveBtn"
+      },
+      pdf: {
+        badgeId: "pdfPaidBadge",
+        btnId: "unlockedPdfSaveBtn"
+      },
+      "icon-1024": {
+        badgeId: "iconPaidBadge",
+        btnId: "unlockedIconSaveBtn"
+      },
+      filter: {
+        badgeId: "filterPaidBadge",
+        btnId: "unlockedFilterSaveBtn"
+      },
+      watermark: {
+        badgeId: "watermarkPaidBadge",
+        btnId: "unlockedWatermarkSaveBtn"
+      }
+    };
+
+    class InstantDeliveryManager {
+      constructor() {
+        this.paidMap = this.loadState();
+      }
+
+      loadState() {
+        try {
+          const a = JSON.parse(localStorage.getItem(PAID_SERVICES_KEY) || "{}");
+          const b = JSON.parse(sessionStorage.getItem(PAID_SERVICES_KEY) || "{}");
+          return { ...a, ...b };
+        } catch (_) {
+          return {};
+        }
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem(PAID_SERVICES_KEY, JSON.stringify(this.paidMap));
+          sessionStorage.setItem(PAID_SERVICES_KEY, JSON.stringify(this.paidMap));
+        } catch (_) {}
+      }
+
+      markPaid(serviceName) {
+        this.paidMap[serviceName] = { paidAt: Date.now() };
+        this.saveState();
+        this.showDownloadButton(serviceName);
+      }
+
+      isPaid(serviceName) {
+        return Boolean(this.paidMap[serviceName]);
+      }
+
+      showDownloadButton(serviceName) {
+        const ui = SERVICE_UI_MAP[serviceName];
+        if (!ui) return;
+        const badge = document.getElementById(ui.badgeId);
+        const btn = document.getElementById(ui.btnId);
+        if (badge) badge.style.display = "block";
+        if (btn) btn.style.display = "inline-flex";
+      }
+
+      restoreButtons() {
+        Object.keys(this.paidMap).forEach((serviceName) => {
+          if (this.paidMap[serviceName]) {
+            this.showDownloadButton(serviceName);
+          }
+        });
+      }
+
+      triggerBlobDownload(blob, filename) {
+        if (!(blob instanceof Blob)) {
+          throw new Error("الملف غير صالح للتحميل.");
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      canvasToBlobAsync(targetCanvas, mime = "image/png", quality = 0.92) {
+        return new Promise((resolve, reject) => {
+          targetCanvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("تعذر تحويل الصورة إلى ملف قابل للتحميل."));
+          }, mime, quality);
+        });
+      }
+    }
+
+    const deliveryManager = new InstantDeliveryManager();
 
     function setStatus(msg) {
       statusText.textContent = "الحالة: " + msg;
@@ -808,6 +954,9 @@
         callbackExecuted = true;
         points += 10;
         updatePointsDisplay();
+        if (metadata && metadata.service) {
+          deliveryManager.markPaid(metadata.service);
+        }
         if (typeof onSuccessCallback === "function") {
           await onSuccessCallback({ paymentId, txid });
         }
@@ -860,15 +1009,40 @@
       );
     }
 
+    async function downloadDimensionsResult() {
+      if (!ensureImageLoaded()) return;
+      const w = Math.max(16, Number(widthInput.value) || loadedImage.width);
+      const h = Math.max(16, Number(heightInput.value) || loadedImage.height);
+      renderToCanvas(w, h, currentFilter, currentWatermark);
+      const blob = await deliveryManager.canvasToBlobAsync(canvas, "image/png", 0.95);
+      deliveryManager.triggerBlobDownload(blob, `resized-${w}x${h}.png`);
+      setStatus(`تم تنزيل الصورة بالأبعاد (${w} × ${h}) بنجاح.`);
+    }
+
     function payAndApplyDimensions() {
       if (!ensureImageLoaded()) return;
       const w = Math.max(16, Number(widthInput.value) || loadedImage.width);
       const h = Math.max(16, Number(heightInput.value) || loadedImage.height);
 
-      triggerPiPayment("تطبيق الأبعاد على المعاينة", { service: "dimensions", w, h }, () => {
+      triggerPiPayment("تطبيق الأبعاد على المعاينة", { service: "dimensions", w, h }, async () => {
         renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus(`تم الدفع وتطبيق الأبعاد (${w} × ${h}) على المعاينة بنجاح.`);
+        const blob = await deliveryManager.canvasToBlobAsync(canvas, "image/png", 0.95);
+        deliveryManager.triggerBlobDownload(blob, `resized-${w}x${h}.png`);
+        setStatus(`تم الدفع وتطبيق الأبعاد (${w} × ${h}) وتفعيل زر التحميل المباشر.`);
       });
+    }
+
+    async function downloadResizedResult() {
+      if (!ensureImageLoaded()) return;
+      const w = Math.max(16, Number(widthInput.value) || canvas.width || loadedImage.width);
+      const h = Math.max(16, Number(heightInput.value) || canvas.height || loadedImage.height);
+      const mime = formatSelect.value;
+      const q = Number(qualityRange.value) / 100;
+      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+      renderToCanvas(w, h, currentFilter, currentWatermark);
+      const blob = await deliveryManager.canvasToBlobAsync(canvas, mime, q);
+      deliveryManager.triggerBlobDownload(blob, `resized-image.${ext}`);
+      setStatus(`تم تنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
     }
 
     function payAndDownloadResized() {
@@ -879,15 +1053,9 @@
       const q = Number(qualityRange.value) / 100;
       const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
 
-      triggerPiPayment("تصدير وتنزيل الصورة المعدّلة", { service: "export", mime, quality: q }, () => {
-        renderToCanvas(w, h, currentFilter, currentWatermark);
-        const link = document.createElement("a");
-        link.download = `resized-image.${ext}`;
-        link.href = canvas.toDataURL(mime, q);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setStatus(`تم الدفع وتنزيل الصورة بصيغة ${ext.toUpperCase()} بنجاح.`);
+      triggerPiPayment("تصدير وتنزيل الصورة المعدّلة", { service: "export", mime, quality: q }, async () => {
+        await downloadResizedResult();
+        setStatus(`تم الدفع وتنزيل الصورة بصيغة ${ext.toUpperCase()} وتفعيل زر التحميل الفوري.`);
       });
     }
 
@@ -1008,33 +1176,16 @@
     }
 
     function triggerPdfDownloadFromBlob(pdfBlob) {
-      const blobUrl = URL.createObjectURL(pdfBlob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = "images.pdf";
-      link.rel = "noopener";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      deliveryManager.triggerBlobDownload(pdfBlob, "images.pdf");
     }
 
     function saveUnlockedPdfManually() {
       if (!unlockedPdfBlob) {
-        alert("يرجى إتمام الدفع أولاً لتجهيز ملف PDF.");
+        alert("يرجى اختيار الصور وإتمام الدفع لتجهيز ملف PDF.");
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          const opened = window.open(reader.result, "_blank");
-          if (!opened) {
-            triggerPdfDownloadFromBlob(unlockedPdfBlob);
-          }
-        }
-      };
-      reader.readAsDataURL(unlockedPdfBlob);
-      setStatus("تم فتح/إرسال ملف images.pdf للحفظ؛ تحقق من التنزيلات أو المعاينة.");
+      triggerPdfDownloadFromBlob(unlockedPdfBlob);
+      setStatus("تم إرسال ملف images.pdf للتحميل؛ تحقق من التنزيلات في جهازك.");
     }
 
     async function generateAndDownloadPdf(files) {
@@ -1070,8 +1221,8 @@
 
       unlockedPdfBlob = buildPdfBlobFromPages(pages);
       triggerPdfDownloadFromBlob(unlockedPdfBlob);
-      unlockedPdfSaveBtn.style.display = "inline-flex";
-      setStatus("تم الدفع وتجهيز ملف PDF؛ إذا لم يبدأ التنزيل تلقائياً اضغط زر الحفظ الظاهر أسفل الزر.");
+      deliveryManager.showDownloadButton("pdf");
+      setStatus("تم الدفع وتجهيز ملف PDF؛ زر الحفظ متاح أسفل الزر في أي وقت.");
     }
 
     function payAndCreatePdf() {
@@ -1082,7 +1233,6 @@
         return;
       }
 
-      unlockedPdfSaveBtn.style.display = "none";
       unlockedPdfBlob = null;
 
       triggerPiPayment("إنشاء وتنزيل ملف PDF", { service: "pdf", count: files.length }, async () => {
@@ -1095,35 +1245,60 @@
       });
     }
 
+    async function downloadIconResult() {
+      if (!ensureImageLoaded()) return;
+      const iconCanvas = document.createElement("canvas");
+      iconCanvas.width = 1024;
+      iconCanvas.height = 1024;
+      const iCtx = iconCanvas.getContext("2d");
+      iCtx.imageSmoothingEnabled = true;
+      iCtx.imageSmoothingQuality = "high";
+      iCtx.drawImage(loadedImage, 0, 0, 1024, 1024);
+      const blob = await deliveryManager.canvasToBlobAsync(iconCanvas, "image/png", 0.95);
+      deliveryManager.triggerBlobDownload(blob, "app-icon-1024x1024.png");
+      setStatus("تم تنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
+    }
+
     function payAndExportIcon() {
       if (!ensureImageLoaded()) return;
-      triggerPiPayment("تجهيز أيقونة تطبيق 1024x1024", { service: "icon-1024" }, () => {
-        const iconCanvas = document.createElement("canvas");
-        iconCanvas.width = 1024;
-        iconCanvas.height = 1024;
-        const iCtx = iconCanvas.getContext("2d");
-        iCtx.drawImage(loadedImage, 0, 0, 1024, 1024);
-        const link = document.createElement("a");
-        link.download = "app-icon-1024x1024.png";
-        link.href = iconCanvas.toDataURL("image/png");
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setStatus("تم الدفع وتنزيل أيقونة التطبيق 1024×1024 PNG بنجاح.");
+      triggerPiPayment("تجهيز أيقونة تطبيق 1024x1024", { service: "icon-1024" }, async () => {
+        await downloadIconResult();
+        setStatus("تم الدفع وتنزيل أيقونة التطبيق 1024×1024 PNG وتفعيل زر التحميل الفوري.");
       });
+    }
+
+    async function downloadFilteredResult() {
+      if (!ensureImageLoaded()) return;
+      const selectedFilter = document.getElementById("filterSelect").value;
+      const w = canvas.width || loadedImage.width;
+      const h = canvas.height || loadedImage.height;
+      currentFilter = selectedFilter;
+      renderToCanvas(w, h, currentFilter, currentWatermark);
+      const blob = await deliveryManager.canvasToBlobAsync(canvas, "image/png", 0.95);
+      deliveryManager.triggerBlobDownload(blob, "filtered-image.png");
+      setStatus("تم تنزيل الصورة بالفلتر بنجاح.");
     }
 
     function payAndApplyFilter() {
       if (!ensureImageLoaded()) return;
       const selectedFilter = document.getElementById("filterSelect").value;
+
+      triggerPiPayment("تحسين الألوان وتطبيق الفلتر", { service: "filter", filter: selectedFilter }, async () => {
+        await downloadFilteredResult();
+        setStatus("تم الدفع وتطبيق الفلتر وتفعيل زر التحميل الفوري.");
+      });
+    }
+
+    async function downloadWatermarkedResult() {
+      if (!ensureImageLoaded()) return;
+      const wmText = document.getElementById("watermarkInput").value.trim() || currentWatermark;
       const w = canvas.width || loadedImage.width;
       const h = canvas.height || loadedImage.height;
-
-      triggerPiPayment("تحسين الألوان وتطبيق الفلتر", { service: "filter", filter: selectedFilter }, () => {
-        currentFilter = selectedFilter;
-        renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus("تم الدفع وتطبيق الفلتر على الصورة بنجاح.");
-      });
+      currentWatermark = wmText;
+      renderToCanvas(w, h, currentFilter, currentWatermark);
+      const blob = await deliveryManager.canvasToBlobAsync(canvas, "image/png", 0.95);
+      deliveryManager.triggerBlobDownload(blob, "watermarked-image.png");
+      setStatus("تم تنزيل الصورة بالعلامة المائية بنجاح.");
     }
 
     function payAndApplyWatermark() {
@@ -1133,13 +1308,10 @@
         alert("يرجى إدخال نص العلامة المائية.");
         return;
       }
-      const w = canvas.width || loadedImage.width;
-      const h = canvas.height || loadedImage.height;
 
-      triggerPiPayment("إضافة علامة مائية للصورة", { service: "watermark", text: wmText }, () => {
-        currentWatermark = wmText;
-        renderToCanvas(w, h, currentFilter, currentWatermark);
-        setStatus("تم الدفع وإضافة العلامة المائية بنجاح.");
+      triggerPiPayment("إضافة علامة مائية للصورة", { service: "watermark", text: wmText }, async () => {
+        await downloadWatermarkedResult();
+        setStatus("تم الدفع وإضافة العلامة المائية وتفعيل زر التحميل الفوري.");
       });
     }
 
@@ -1164,6 +1336,7 @@
     }
 
     updatePointsDisplay();
+    deliveryManager.restoreButtons();
   </script>
 </body>
 </html>
