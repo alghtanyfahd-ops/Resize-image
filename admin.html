@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة Resize Image Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { background: #0b1020; color: #f8fafc; min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .card { background: #121a30; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
+    .login-box { max-width: 400px; margin: 80px auto; }
+    h1, h2 { margin-bottom: 14px; }
+    input { width: 100%; padding: 11px; margin-bottom: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: #18223d; color: #fff; }
+    button { background: #7c3aed; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    button.green { background: #16a34a; font-size: 12px; padding: 6px 10px; }
+    button.red { background: #dc2626; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat { background: #121a30; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; }
+    .stat span { color: #94a3b8; font-size: 13px; }
+    .stat strong { display: block; font-size: 26px; margin-top: 6px; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 550px; }
+    th, td { text-align: right; padding: 11px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: #94a3b8; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .new { background: rgba(234,179,8,0.2); color: #facc15; }
+    .done { background: rgba(22,163,74,0.2); color: #4ade80; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- شاشة دخول المدير -->
+    <div id="adminLoginBox" class="card login-box">
+      <h2>دخول لوحة الإدارة</h2>
+      <input type="email" id="adminEmail" placeholder="البريد الإلكتروني للمدير" />
+      <input type="password" id="adminPass" placeholder="كلمة المرور" />
+      <button id="adminLoginBtn" style="width:100%">تسجيل الدخول</button>
+      <p id="loginErr" style="color:#f87171;margin-top:10px;font-size:13px;"></p>
+    </div>
+
+    <!-- محتوى لوحة الإدارة -->
+    <div id="dashboard" class="hidden">
+      <div class="topbar">
+        <h1>لوحة إدارة Resize Image Pro</h1>
+        <button id="logoutBtn" class="red">تسجيل خروج</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>إجمالي عمليات الدخول</span><strong id="statLogins">0</strong></div>
+        <div class="stat"><span>إجمالي الخدمات المشتراة</span><strong id="statPurchases">0</strong></div>
+        <div class="stat"><span>إجمالي الإيرادات (π)</span><strong id="statRevenue">0.000000 π</strong></div>
+        <div class="stat"><span>الشكاوى الواردة</span><strong id="statComplaints">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>أحدث المشتريات واستخدام الخدمات</h2>
+        <table>
+          <thead><tr><th>المستخدم</th><th>الخدمة</th><th>المبلغ</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
+          <tbody id="purchasesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>سجل تسجيل الدخول</h2>
+        <table>
+          <thead><tr><th>اسم مستخدم Pi</th><th>المعرّف UID</th><th>الوقت</th></tr></thead>
+          <tbody id="loginsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>الشكاوى وبلاغات الدعم</h2>
+        <table>
+          <thead><tr><th>المستخدم</th><th>نص الشكوى</th><th>الحالة</th><th>الوقت</th><th>إجراء</th></tr></thead>
+          <tbody id="complaintsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, auth, collection, query, orderBy, onSnapshot,
+      doc, updateDoc, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "./firebase-config.js";
+
+    const formatTime = (ts) => ts?.toDate ? ts.toDate().toLocaleString("ar-SA") : "الآن";
+
+    document.getElementById("adminLoginBtn").onclick = async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      document.getElementById("loginErr").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById("loginErr").textContent = "بيانات الدخول غير صحيحة: " + e.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById("adminLoginBox").classList.toggle("hidden", !!user);
+      document.getElementById("dashboard").classList.toggle("hidden", !user);
+      if (user) startRealtimeListeners();
+    });
+
+    function startRealtimeListeners() {
+      // 1. المشتريات والخدمات المدفوعة
+      onSnapshot(query(collection(db, "purchases"), orderBy("createdAt", "desc")), (snap) => {
+        document.getElementById("statPurchases").textContent = snap.size;
+        let totalPi = 0;
+        const tbody = document.getElementById("purchasesBody");
+        tbody.innerHTML = "";
+        snap.forEach((d) => {
+          const item = d.data();
+          totalPi += Number(item.amount || 0);
+          tbody.innerHTML += `<tr>
+            <td>@${item.username || "زائر"}</td>
+            <td>${item.service || "-"}</td>
+            <td>${item.amount || 0} π</td>
+            <td>${item.details || "-"}</td>
+            <td>${formatTime(item.createdAt)}</td>
+          </tr>`;
+        });
+        document.getElementById("statRevenue").textContent = totalPi.toFixed(6) + " π";
+      });
+
+      // 2. سجل تسجيل الدخول
+      onSnapshot(query(collection(db, "logins"), orderBy("createdAt", "desc")), (snap) => {
+        document.getElementById("statLogins").textContent = snap.size;
+        const tbody = document.getElementById("loginsBody");
+        tbody.innerHTML = "";
+        snap.forEach((d) => {
+          const item = d.data();
+          tbody.innerHTML += `<tr>
+            <td>@${item.username || "-"}</td>
+            <td>${item.uid || "-"}</td>
+            <td>${formatTime(item.createdAt)}</td>
+          </tr>`;
+        });
+      });
+
+      // 3. الشكاوى وبلاغات الدعم
+      onSnapshot(query(collection(db, "complaints"), orderBy("createdAt", "desc")), (snap) => {
+        document.getElementById("statComplaints").textContent = snap.size;
+        const tbody = document.getElementById("complaintsBody");
+        tbody.innerHTML = "";
+        snap.forEach((d) => {
+          const item = d.data();
+          const isDone = item.status === "تم الحل";
+          tbody.innerHTML += `<tr>
+            <td>@${item.username || "زائر"}</td>
+            <td>${item.message || "-"}</td>
+            <td><span class="badge ${isDone ? "done" : "new"}">${item.status || "جديدة"}</span></td>
+            <td>${formatTime(item.createdAt)}</td>
+            <td>${isDone ? "—" : `<button class="green" data-id="${d.id}">إغلاق كمحلولة</button>`}</td>
+          </tr>`;
+        });
+        tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+          btn.onclick = () => updateDoc(doc(db, "complaints", btn.dataset.id), { status: "تم الحل" });
+        });
+      });
+    }
+  </script>
+</body>
+</html>
