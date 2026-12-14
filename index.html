@@ -1338,5 +1338,66 @@
     updatePointsDisplay();
     deliveryManager.restoreButtons();
   </script>
+  <script type="module">
+  import { logActivity } from "./firebase-config.js";
+
+  function currentPiUsername() {
+    return (window.getPiUser && window.getPiUser()?.username) || localStorage.getItem("piUser") || "زائر";
+  }
+
+  // 1. تسجيل عمليات الدخول عبر Pi
+  const origLogin = window.handlePiLogin;
+  window.handlePiLogin = async function () {
+    if (typeof origLogin === "function") {
+      await origLogin();
+    }
+    const username = currentPiUsername();
+    if (username && username !== "زائر") {
+      await logActivity("logins", {
+        username,
+        uid: localStorage.getItem("piUid") || "",
+        userAgent: navigator.userAgent
+      });
+    }
+  };
+
+  // 2. تسجيل عمليات الشراء واستخدام الخدمات المدفوعة
+  const origPay = window.triggerPiPayment;
+  window.triggerPiPayment = function (memo, metadata, onSuccessCallback) {
+    if (typeof origPay !== "function") return;
+    origPay(memo, metadata, async () => {
+      await logActivity("purchases", {
+        username: currentPiUsername(),
+        service: memo,
+        serviceCode: metadata?.service || "general",
+        amount: 0.000002,
+        currency: "PI",
+        details: JSON.stringify(metadata || {})
+      });
+      if (typeof onSuccessCallback === "function") {
+        await onSuccessCallback();
+      }
+    });
+  };
+
+  // 3. تسجيل الشكاوى المرفوعة
+  const origComplaint = window.submitComplaint;
+  window.submitComplaint = async function () {
+    const input = document.getElementById("complaintText");
+    const message = input ? input.value.trim() : "";
+    if (!message) {
+      alert("يرجى كتابة تفاصيل الشكوى أولاً.");
+      return;
+    }
+    await logActivity("complaints", {
+      username: currentPiUsername(),
+      message,
+      status: "جديدة"
+    });
+    if (typeof origComplaint === "function") {
+      origComplaint();
+    }
+  };
+</script>
 </body>
 </html>
